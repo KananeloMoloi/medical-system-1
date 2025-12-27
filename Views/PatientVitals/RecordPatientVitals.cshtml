@@ -1,0 +1,68 @@
+﻿@model WebApplicationMVC.Models.Kananelo.PatientVitals
+@{
+	ViewData["Title"] = "Add PatientsVitals";
+
+}
+
+<h1>Add Patients Vitals</h1>
+<form class="form-box" asp-action="RecordPatientVitals" method="post">
+	<div class="form-group col-md-6">
+		<label asp-for="EmployeeID">Employee</label>
+		<select asp-for="EmployeeID" class="form-control mb-2" disabled>
+			<option value="@ViewBag.EmployeeID">@ViewBag.Employee</option>
+		</select>
+		<input type="hidden" name="EmployeeID" value="@ViewBag.EmployeeID" />
+	</div>
+
+	<div class="form-group col-md-6">
+		<label asp-for="PatientID">Patient</label>
+		<select asp-for="PatientID" asp-items="ViewBag.Patient" class="form-control mb-2">
+			<option value="">--Select Patient--</option>
+			<span asp-validation-for="PatientID" class="text-danger"></span>
+		</select>
+	</div>
+
+	<div class="form-group col-md-6">
+		<label asp-for="Temperature">Temprature</label>
+		<input asp-for="Temperature" class="form-control" />
+		<span asp-validation-for="Temperature" class="text-danger"></span>
+	</div>
+	<div class="form-group col-md-6">
+		<label asp-for="HeartRate">Heart Rate</label>
+		<input asp-for="HeartRate" class="form-control" />
+		<span asp-validation-for="HeartRate" class="text-danger"></span>
+	</div>
+	<div class="form-group col-md-6">
+		<label asp-for="RaspiratoryRate">Raspiratory Rate</label>
+		<input asp-for="RaspiratoryRate" class="form-control" />
+		<span asp-validation-for="RaspiratoryRate" class="text-danger"></span>
+	</div>
+	<div class="form-group col-md-6">
+		<label asp-for="SystolicBp">Systolic Blood Pressure</label>
+		<input asp-for="SystolicBp" class="form-control" />
+		<span asp-validation-for="SystolicBp" class="text-danger"></span>
+	</div>
+	<div class="form-group col-md-6">
+		<label asp-for="DiastolicBp">Diastolic Blood Pressure</label>
+		<input asp-for="DiastolicBp" class="form-control" />
+		<span asp-validation-for="DiastolicBp" class="text-danger"></span>
+	</div>
+	<div class="form-group col-md-6">
+		<label asp-for="OxygenSaturation">Oxygen Saturation</label>
+		<input asp-for="OxygenSaturation" class="form-control" />
+		<span asp-validation-for="OxygenSaturation" class="text-danger"></span>
+	</div>
+	<div class="form-group col-md-6">
+		<label asp-for="PainLevel">Pain Level (0-10)</label>
+		<input asp-for="PainLevel" class="form-control" />
+		<span asp-validation-for="PainLevel" class="text-danger"></span>
+	</div>
+	<div class="form-group col-md-6">
+		<label asp-for="BloodGlueCose">Sugar Levels</label>
+		<input asp-for="BloodGlueCose" class="form-control" />
+		<span asp-validation-for="BloodGlueCose" class="text-danger"></span>
+	</div><br />
+	<button type="submit" class="btn btn-outline-success">Add</button>
+</form>
+<a asp-action="IndexVitals" class="btn btn-danger">Close</a>
+

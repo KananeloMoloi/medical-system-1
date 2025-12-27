@@ -1,0 +1,240 @@
+﻿@model WebApplicationMVC.Models.InventoryItem
+@{
+    ViewData["Title"] = "Inventory Details";
+}
+
+<style>
+    /* Stock Subsystem Unified Color Scheme */
+    .page-header {
+        background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .back-btn {
+        background: white;
+        color: #2c3e50;
+        border: 2px solid white;
+        transition: all 0.3s;
+    }
+
+    .back-btn:hover {
+        background: transparent;
+        color: white;
+        border-color: white;
+    }
+
+    .info-card {
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border-left: 4px solid #0d6efd;
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    }
+
+    .info-card .row dt {
+        font-weight: 600;
+        color: #6c757d;
+        padding: 0.75rem 0;
+    }
+
+    .info-card .row dd {
+        padding: 0.75rem 0;
+        color: #212529;
+    }
+
+    .edit-btn {
+        background: linear-gradient(135deg, #0d6efd 0%, #0257d5 100%);
+        border: none;
+        padding: 0.75rem 2rem;
+        color: white;
+        transition: transform 0.2s;
+    }
+
+    .edit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(13, 110, 253, 0.3);
+        color: white;
+    }
+
+    .back-to-list-btn {
+        background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+        border: none;
+        padding: 0.75rem 2rem;
+        color: white;
+        transition: transform 0.2s;
+    }
+
+    .back-to-list-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(108, 117, 125, 0.3);
+        color: white;
+    }
+</style>
+
+<div class="container mt-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="fw-bold mb-2">
+                    <i class="bi bi-info-circle-fill me-2"></i>
+                    Inventory Item Details
+                </h2>
+                <p class="mb-0 opacity-75">View detailed information about this inventory item</p>
+            </div>
+            <a asp-action="Index" class="btn back-btn">
+                <i class="bi bi-arrow-left me-2"></i>
+                Back to Inventory
+            </a>
+        </div>
+    </div>
+
+    <!-- Item Information Card -->
+    <div class="card info-card mb-4">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-clipboard-data-fill text-primary me-2"></i>
+                Item Information
+            </h5>
+            <dl class="row mb-0">
+                <dt class="col-sm-3">
+                    <i class="bi bi-hash me-2"></i>
+                    ID
+                </dt>
+                <dd class="col-sm-9">
+                    <span class="badge bg-primary">#@Model.Id</span>
+                </dd>
+
+                <dt class="col-sm-3">
+                    <i class="bi bi-tag me-2"></i>
+                    Item Type
+                </dt>
+                <dd class="col-sm-9">
+                    @if (Model.Consumable != null)
+                    {
+                        <span class="badge bg-info">
+                            <i class="bi bi-box-seam me-1"></i>
+                            Consumable
+                        </span>
+                    }
+                    else if (Model.Medication != null)
+                    {
+                        <span class="badge bg-success">
+                            <i class="bi bi-capsule me-1"></i>
+                            Medication
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Unknown</span>
+                    }
+                </dd>
+
+                <dt class="col-sm-3">
+                    <i class="bi bi-box me-2"></i>
+                    Item Name
+                </dt>
+                <dd class="col-sm-9">
+                    <strong>@(Model.Consumable?.Name ?? Model.Medication?.Name ?? "N/A")</strong>
+                </dd>
+
+                @if (Model.Consumable != null)
+                {
+                    <dt class="col-sm-3">
+                        <i class="bi bi-rulers me-2"></i>
+                        Unit of Measure
+                    </dt>
+                    <dd class="col-sm-9">@Model.Consumable.UnitOfMeasure</dd>
+
+                    @if (!string.IsNullOrEmpty(Model.Consumable.Description))
+                    {
+                        <dt class="col-sm-3">
+                            <i class="bi bi-card-text me-2"></i>
+                            Description
+                        </dt>
+                        <dd class="col-sm-9">@Model.Consumable.Description</dd>
+                    }
+                }
+
+                @if (Model.Medication != null)
+                {
+                    <dt class="col-sm-3">
+                        <i class="bi bi-prescription2 me-2"></i>
+                        Dosage Form
+                    </dt>
+                    <dd class="col-sm-9">@Model.Medication.DosageForm</dd>
+
+                    @if (Model.Medication.Strength.HasValue)
+                    {
+                        <dt class="col-sm-3">
+                            <i class="bi bi-calculator me-2"></i>
+                            Strength
+                        </dt>
+                        <dd class="col-sm-9">@Model.Medication.Strength mg/ml</dd>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.Medication.Description))
+                    {
+                        <dt class="col-sm-3">
+                            <i class="bi bi-card-text me-2"></i>
+                            Description
+                        </dt>
+                        <dd class="col-sm-9">@Model.Medication.Description</dd>
+                    }
+                }
+
+                <dt class="col-sm-3">
+                    <i class="bi bi-hash me-2"></i>
+                    Current Quantity
+                </dt>
+                <dd class="col-sm-9">
+                    @if (Model.Quantity <= 0)
+                    {
+                        <span class="badge bg-danger">
+                            <i class="bi bi-exclamation-triangle me-1"></i>
+                            @Model.Quantity (Out of Stock)
+                        </span>
+                    }
+                    else if (Model.Quantity < Model.ReorderLevel)
+                    {
+                        <span class="badge bg-warning text-dark">
+                            <i class="bi bi-exclamation-circle me-1"></i>
+                            @Model.Quantity (Low Stock)
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-success">@Model.Quantity</span>
+                    }
+                </dd>
+
+                <dt class="col-sm-3">
+                    <i class="bi bi-arrow-repeat me-2"></i>
+                    Re-Order Level
+                </dt>
+                <dd class="col-sm-9">@Model.ReorderLevel</dd>
+
+                <dt class="col-sm-3">
+                    <i class="bi bi-calendar-event me-2"></i>
+                    Last Updated
+                </dt>
+                <dd class="col-sm-9">@Model.LastUpdated.ToString("MMM dd, yyyy - hh:mm tt")</dd>
+            </dl>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="d-flex justify-content-between">
+        <a asp-action="Index" class="btn back-to-list-btn">
+            <i class="bi bi-list-ul me-2"></i>
+            Back to List
+        </a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn edit-btn">
+            <i class="bi bi-pencil-square me-2"></i>
+            Edit Item
+        </a>
+    </div>
+</div>

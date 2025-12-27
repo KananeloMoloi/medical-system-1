@@ -1,0 +1,186 @@
+﻿@model WebApplicationMVC.ViewModels.StockRequestViewModel
+
+@{
+    ViewData["Title"] = "Create Stock Request";
+    ViewData["FormAction"] = "Create"; // tells partial which action to post to
+}
+
+<style>
+    /* Stock Subsystem Unified Color Scheme */
+    .page-header {
+        background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .back-btn {
+        background: white;
+        color: #2c3e50;
+        border: 2px solid white;
+        transition: all 0.3s;
+    }
+
+    .back-btn:hover {
+        background: transparent;
+        color: white;
+        border-color: white;
+    }
+
+    .form-card {
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border: none;
+    }
+
+    .action-buttons {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 0 0 10px 10px;
+    }
+
+    .add-row-btn {
+        background: linear-gradient(135deg, #0d6efd 0%, #0257d5 100%);
+        border: none;
+        padding: 0.75rem 1.5rem;
+        transition: transform 0.2s;
+    }
+
+    .add-row-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(13, 110, 253, 0.3);
+    }
+
+    .submit-btn {
+        background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+        border: none;
+        padding: 0.75rem 2rem;
+        transition: transform 0.2s;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+    }
+</style>
+
+<div class="container mt-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="fw-bold mb-2">
+                    <i class="bi bi-plus-circle-fill me-2"></i>
+                    Create Stock Request
+                </h2>
+                <p class="mb-0 opacity-75">Submit a new request for stock items</p>
+            </div>
+            <a asp-action="Index" class="btn back-btn">
+                <i class="bi bi-arrow-left me-2"></i>
+                Back to List
+            </a>
+        </div>
+    </div>
+
+    <!-- Form Card -->
+    <div class="card form-card">
+        <div class="card-header bg-light py-3">
+            <h5 class="mb-0 fw-semibold">
+                <i class="bi bi-list-check me-2"></i>
+                Request Items
+            </h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="Create" method="post" id="stock-request-form">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-success">
+                            <tr class="fw-bold">
+                                <th>
+                                    <i class="bi bi-box-seam me-1"></i>
+                                    Consumable
+                                </th>
+                                <th>
+                                    <i class="bi bi-hash me-1"></i>
+                                    Quantity
+                                </th>
+                                <th class="text-center">
+                                    <i class="bi bi-gear-fill me-1"></i>
+                                    Actions
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="consumable-rows">
+                            @for (int i = 0; i < Model.Items.Count; i++)
+                            {
+                                <tr>
+                                    <td>
+                                        <select asp-for="Items[@i].WardConsumable" class="form-select"
+                                                asp-items="(SelectList)(@ViewData["WardConsumableId"])">
+                                            <option value="">-- Select Consumable --</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <input asp-for="Items[@i].RequestedQuantity" class="form-control" type="number" min="1" placeholder="Enter quantity" />
+                                    </td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-sm btn-outline-danger remove-row">
+                                            <i class="bi bi-trash me-1"></i>
+                                            Remove
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="action-buttons d-flex justify-content-between align-items-center">
+                    <button type="button" id="add-row" class="btn btn-primary add-row-btn">
+                        <i class="bi bi-plus-circle me-2"></i>
+                        Add Another Item
+                    </button>
+                    <button type="submit" class="btn btn-success submit-btn">
+                        <i class="bi bi-send-fill me-2"></i>
+                        Submit Request
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById("add-row").addEventListener("click", function () {
+            let tableBody = document.getElementById("consumable-rows");
+            let index = tableBody.rows.length;
+
+            let newRow = `
+                <tr>
+                    <td>
+                        <select name="Items[${index}].ConsumableId" class="form-control">
+                            ${document.querySelector("select[name='Items[0].ConsumableId']").innerHTML}
+                        </select>
+                    </td>
+                    <td>
+                        <input name="Items[${index}].Quantity" type="number" min="1" class="form-control" />
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-danger remove-row">Remove</button>
+                    </td>
+                </tr>`;
+
+            tableBody.insertAdjacentHTML("beforeend", newRow);
+        });
+
+        document.addEventListener("click", function (e) {
+            if (e.target.classList.contains("remove-row")) {
+                e.target.closest("tr").remove();
+            }
+        });
+    </script>
+}
+

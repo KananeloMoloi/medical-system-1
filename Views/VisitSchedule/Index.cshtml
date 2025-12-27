@@ -1,0 +1,72 @@
+﻿@model IEnumerable<WebApplicationMVC.Models.Patient>
+@{
+	ViewData["Title"] = "Patient List";
+}
+
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<div class="d-flex justify-content-center mt-5">
+	<form asp-action="Search" class="d-flex" style="width:50%">
+		<input class="form-control me-2" name="query" type="search" placeholder="Search......." aria-label="Search" style="width:50%" />
+		<button class="btn btn-outline-primary" type="submit">Search</button>
+	</form>
+</div>
+
+<div class="container mt-5">
+	<div class="row">
+		<div class="col-md-10 mx-auto">
+			<div class="card">
+				<div class="card-body">
+					<div class="card shadow-sm border-0 mt-4">
+						<!-- Fixed, full-size maroon header -->
+						<div class="card-header text-white d-flex justify-content-between align-items-center rounded-top"
+							 style="background-color: #8B1538; padding: 1rem 1.5rem;">
+							<h5 class=" mb-0">
+								<i class="bi bi-table me-2"></i>Patient Table
+							</h5>
+						</div>
+					</div>
+
+					<div class="table-responsive">
+						<table class="table table-bordered ">
+
+							<thead class="table-light">
+								<tr>
+									<th>First Name</th>
+									<th>Last Name</th>
+									<th>Date of Birth</th>
+									<th>Gender</th>
+									<th>Contact Number</th>
+									<th>Email Address</th>
+									<th>Action</th>
+								</tr>
+							</thead>
+							<tbody>
+								@foreach (var item in Model)
+								{
+									<tr>
+										<td>@item.FirstName</td>
+										<td>@item.LastName</td>
+										<td>@item.DateOfBirth.ToShortDateString()</td>
+										<td>@item.Gender</td>
+										<td>@item.ContactNumber</td>
+										<td>@item.Email</td>
+										<td>
+											<a asp-action="Details" asp-controller="VisitSchedule" asp-route-id="@item.Id" class="btn btn-primary btn-sm">
+												<i class="fas fa-folder-open"></i>Manage
+											</a>
+
+										</td>
+									</tr>
+								}
+							</tbody>
+
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

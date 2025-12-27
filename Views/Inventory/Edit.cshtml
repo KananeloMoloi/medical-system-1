@@ -1,0 +1,184 @@
+﻿@model WebApplicationMVC.Models.InventoryItem
+@{
+    ViewData["Title"] = "Edit Inventory Item";
+}
+
+<style>
+    /* Stock Subsystem Unified Color Scheme */
+    .page-header {
+        background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .back-btn {
+        background: white;
+        color: #2c3e50;
+        border: 2px solid white;
+        transition: all 0.3s;
+    }
+
+    .back-btn:hover {
+        background: transparent;
+        color: white;
+        border-color: white;
+    }
+
+    .form-card {
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border: none;
+    }
+
+    .info-section {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 1.5rem;
+        border-left: 4px solid #0d6efd;
+    }
+
+    .update-btn {
+        background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+        border: none;
+        padding: 0.75rem 2rem;
+        color: white;
+        transition: transform 0.2s;
+    }
+
+    .update-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+        color: white;
+    }
+
+    .cancel-btn {
+        background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+        border: none;
+        padding: 0.75rem 2rem;
+        color: white;
+        transition: transform 0.2s;
+    }
+
+    .cancel-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(108, 117, 125, 0.3);
+        color: white;
+    }
+</style>
+
+<div class="container mt-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="fw-bold mb-2">
+                    <i class="bi bi-pencil-square me-2"></i>
+                    Edit Inventory Item
+                </h2>
+                <p class="mb-0 opacity-75">Update inventory item details</p>
+            </div>
+            <a asp-action="Index" class="btn back-btn">
+                <i class="bi bi-arrow-left me-2"></i>
+                Back to Inventory
+            </a>
+        </div>
+    </div>
+
+    <!-- Current Item Info -->
+    <div class="info-section">
+        <div class="row">
+            <div class="col-md-6">
+                <p class="mb-2">
+                    <strong>
+                        <i class="bi bi-box me-2"></i>
+                        Item:
+                    </strong>
+                    @(Model.Consumable?.Name ?? Model.Medication?.Name ?? "N/A")
+                </p>
+            </div>
+            <div class="col-md-3">
+                <p class="mb-2">
+                    <strong>
+                        <i class="bi bi-hash me-2"></i>
+                        Current Quantity:
+                    </strong>
+                    <span class="badge @(Model.Quantity <= 0 ? "bg-danger" : Model.Quantity < Model.ReorderLevel ? "bg-warning text-dark" : "bg-success")">
+                        @Model.Quantity
+                    </span>
+                </p>
+            </div>
+            <div class="col-md-3">
+                <p class="mb-2">
+                    <strong>
+                        <i class="bi bi-tag me-2"></i>
+                        Type:
+                    </strong>
+                    @if (Model.Consumable != null)
+                    {
+                        <span class="badge bg-info">Consumable</span>
+                    }
+                    else if (Model.Medication != null)
+                    {
+                        <span class="badge bg-success">Medication</span>
+                    }
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form Card -->
+    <div class="card form-card">
+        <div class="card-header bg-light py-3">
+            <h5 class="mb-0 fw-semibold">
+                <i class="bi bi-list-check me-2"></i>
+                Update Item Details
+            </h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="Edit" method="post">
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="ConsumableId" />
+                <input type="hidden" asp-for="Quantity" />
+                <input type="hidden" asp-for="MedicationId" />
+                <input type="hidden" asp-for="LastUpdated" />
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="ReorderLevel" class="form-label fw-semibold">
+                            <i class="bi bi-arrow-repeat me-2"></i>
+                            Re-Order Level <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="ReorderLevel" class="form-control" type="number" min="0" placeholder="Enter reorder level" />
+                        <span asp-validation-for="ReorderLevel" class="text-danger"></span>
+                        <small class="form-text text-muted">
+                            <i class="bi bi-info-circle me-1"></i>
+                            System will alert when quantity falls below this level
+                        </small>
+                    </div>
+
+                    <div class="col-md-6 d-flex align-items-center">
+                        <div class="alert alert-info mb-0 w-100">
+                            <i class="bi bi-lightbulb me-2"></i>
+                            <strong>Note:</strong> Quantity adjustments should be made through stock transactions for proper audit trail.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex justify-content-between">
+                    <a asp-action="Index" class="btn cancel-btn">
+                        <i class="bi bi-x-circle me-2"></i>
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn update-btn">
+                        <i class="bi bi-check-circle me-2"></i>
+                        Update Item
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

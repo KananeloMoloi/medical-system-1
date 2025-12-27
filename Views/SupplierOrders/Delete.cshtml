@@ -1,0 +1,71 @@
+﻿@* 
+Plan (pseudocode):
+1. The view currently accesses @Model.ConsumableId and @Model.OrderedQuantity, but those properties live on the related SupplierOrderItem(s).
+2. Retrieve the collection of items from the SupplierOrder model (common property names: SupplierOrderItems or Items).
+3. If the collection exists and has elements:
+   - Render a table (or list) showing each item's ConsumableId, OrderedQuantity and Status.
+   - This avoids referencing missing properties on the parent SupplierOrder.
+4. If the collection is null/empty, render a friendly "No items" message.
+5. Keep the existing form and hidden Id input so the delete flow continues to work.
+6. If your SupplierOrder uses a different property name for the items collection, update the "items" variable below accordingly (e.g. Model.Items).
+*@
+
+@model WebApplicationMVC.Models.SupplierOrder
+@using System.Linq
+
+@{
+    ViewData["Title"] = "Delete Supplier Order";
+
+    // Change this line to use the correct property name for the items collection.
+    // For example, if your SupplierOrder model has a property called "Items", use:
+    // var items = Model?.Items;
+    // If you are unsure, check your SupplierOrder class for the correct property name.
+    var items = Model?.Items; // <-- Update this to match your actual property name
+}
+
+<div class="container mt-4">
+    <h2 class="fw-bold mb-4">Delete Supplier Order</h2>
+
+    <p>Are you sure you want to delete this order?</p>
+
+    @if (items != null && items.Any())
+    {
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Consumable ID</th>
+                    <th>Ordered Quantity</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in items)
+                {
+                    <tr>
+                        <td>@item.ConsumableId</td>
+                        <td>
+                            @{
+                                // Fix for CS1061: Use the correct property name for ordered quantity.
+                                // Replace "OrderedQuantity" with the actual property name from SupplierOrderItem.
+                                // For example, if the property is "Quantity", use @item.Quantity.
+                                // If you are unsure, check your SupplierOrderItem class for the correct property name.
+                            }
+                            @item.Quantity
+                        </td>
+                        <td>@Model.Status</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p><em>No order items found for this supplier order.</em></p>
+    }
+
+    <form asp-action="DeleteConfirmed">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">Delete</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>

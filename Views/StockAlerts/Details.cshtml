@@ -1,0 +1,128 @@
+@model WebApplicationMVC.Models.StockAlert
+
+@{
+    ViewData["Title"] = "Stock Alert Details";
+    var itemName = Model.WardMedication?.Medication?.Name ?? Model.WardConsumable?.Consumable?.Name ?? "Unknown Item";
+    var wardName = Model.WardMedication?.Ward?.Name ?? Model.WardConsumable?.Ward?.Name ?? "Unknown Ward";
+    var itemType = Model.WardMedicationId.HasValue ? "Medication" : "Consumable";
+}
+
+<div class="container mt-4">
+    <div class="mb-4">
+        <h1 class="h4 fw-bold txt">Stock Alert Details</h1>
+        <p class="text-muted small">Alert for low stock in ward inventory</p>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card p-4">
+                <h5 class="card-title mb-3">
+                    <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>
+                    Alert Information
+                </h5>
+
+                <dl class="row">
+                    <dt class="col-sm-4">Alert ID</dt>
+                    <dd class="col-sm-8">#@Model.Id</dd>
+
+                    <dt class="col-sm-4">Item Type</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge bg-info">@itemType</span>
+                    </dd>
+
+                    <dt class="col-sm-4">Item Name</dt>
+                    <dd class="col-sm-8"><strong>@itemName</strong></dd>
+
+                    <dt class="col-sm-4">Ward Location</dt>
+                    <dd class="col-sm-8">@wardName</dd>
+
+                    <dt class="col-sm-4">Current Quantity</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.CurrentQuantity <= 0)
+                        {
+                            <span class="badge bg-danger">@Model.CurrentQuantity (OUT OF STOCK)</span>
+                        }
+                        else if (Model.CurrentQuantity < Model.ReorderLevel)
+                        {
+                            <span class="badge bg-warning text-dark">@Model.CurrentQuantity (Low Stock)</span>
+                        }
+                        else
+                        {
+                            <span class="text-success">@Model.CurrentQuantity</span>
+                        }
+                    </dd>
+
+                    <dt class="col-sm-4">Reorder Level</dt>
+                    <dd class="col-sm-8">@Model.ReorderLevel</dd>
+
+                    <dt class="col-sm-4">Quantity Needed</dt>
+                    <dd class="col-sm-8">
+                        <strong class="text-danger">@(Model.ReorderLevel - Model.CurrentQuantity)</strong>
+                    </dd>
+
+                    <dt class="col-sm-4">Alert Created</dt>
+                    <dd class="col-sm-8">@Model.CreatedAt.ToString("MMMM dd, yyyy h:mm tt")</dd>
+
+                    <dt class="col-sm-4">Status</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.IsResolved)
+                        {
+                            <span class="badge bg-success">Resolved</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">Pending</span>
+                        }
+                    </dd>
+
+                    @if (!string.IsNullOrEmpty(Model.Message))
+                    {
+                        <dt class="col-sm-4">Message</dt>
+                        <dd class="col-sm-8">@Model.Message</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card p-3 mb-3 bg-light">
+                <h6 class="card-title">Actions</h6>
+                <div class="d-grid gap-2">
+                    @if (!Model.IsResolved)
+                    {
+                        <form asp-controller="StockAlerts" asp-action="Resolve" asp-route-id="@Model.Id" method="post">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="bi bi-check-circle me-1"></i> Create Stock Request
+                            </button>
+                        </form>
+                    }
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Alerts
+                    </a>
+                </div>
+            </div>
+
+            @if (Model.CurrentQuantity < Model.ReorderLevel)
+            {
+                <div class="card p-3 border-warning">
+                    <h6 class="text-warning">
+                        <i class="bi bi-info-circle me-1"></i> Recommendation
+                    </h6>
+                    <p class="small mb-0">
+                        Consider creating a stock request for <strong>@(Model.ReorderLevel - Model.CurrentQuantity)</strong> units
+                        to replenish inventory to the reorder level.
+                    </p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .txt {
+            color: #8C1538;
+        }
+    </style>
+}

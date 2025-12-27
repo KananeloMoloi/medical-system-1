@@ -1,0 +1,359 @@
+@model IEnumerable<WebApplicationMVC.Models.StockRequest>
+
+@{
+    ViewData["Title"] = "Stock Requests";
+}
+
+<style>
+    /* Stock Subsystem Unified Color Scheme */
+    .stat-card {
+        border-radius: 10px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s, box-shadow 0.2s;
+        border-left: 4px solid;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+    }
+
+    .stat-card.pending {
+        background: linear-gradient(135deg, #fff3cd 0%, #fff9e6 100%);
+        border-left-color: #ffc107;
+    }
+
+    .stat-card.approved {
+        background: linear-gradient(135deg, #d1e7dd 0%, #e8f5e9 100%);
+        border-left-color: #28a745;
+    }
+
+    .stat-card.rejected {
+        background: linear-gradient(135deg, #f8d7da 0%, #fde2e4 100%);
+        border-left-color: #dc3545;
+    }
+
+    .stat-card.processed {
+        background: linear-gradient(135deg, #cfe2ff 0%, #e7f1ff 100%);
+        border-left-color: #0d6efd;
+    }
+
+    .stat-card h6 {
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #6c757d;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #212529;
+    }
+
+    .page-header {
+        margin-bottom: 2rem;
+    }
+
+    .page-header h2 {
+        color: #2c3e50;
+        font-weight: 700;
+    }
+
+    .page-header p {
+        color: #6c757d;
+        font-size: 1rem;
+    }
+</style>
+
+<div class="container mt-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h2 class="fw-bold">
+            <i class="bi bi-send-fill me-2" style="color: #0d6efd;"></i>
+            Stock Requests
+        </h2>
+        <p class="text-muted mb-0">Monitor and manage all ward stock requests</p>
+    </div>
+
+    <!-- Flash Message -->
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @TempData["Message"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Summary Cards -->
+    <div class="row mb-4 g-3">
+        <div class="col-md-3">
+            <div class="stat-card pending">
+                <h6>Pending Requests</h6>
+                <div class="stat-value">
+                    <i class="bi bi-clock-history text-warning me-2"></i>
+                    @Model.Count(r => r.Status == StockRequestStatus.Pending)
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card approved">
+                <h6>Approved Requests</h6>
+                <div class="stat-value">
+                    <i class="bi bi-check-circle text-success me-2"></i>
+                    @Model.Count(r => r.Status == StockRequestStatus.Approved)
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card rejected">
+                <h6>Rejected Requests</h6>
+                <div class="stat-value">
+                    <i class="bi bi-x-circle text-danger me-2"></i>
+                    @Model.Count(r => r.Status == StockRequestStatus.Rejected)
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card processed">
+                <h6>Processed Today</h6>
+                <div class="stat-value">
+                    <i class="bi bi-calendar-check text-primary me-2"></i>
+                    @Model.Count(r => r.ProcessedDate.HasValue && r.ProcessedDate.Value.Date == DateTime.Today)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stock Requests Table -->
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center py-3">
+            <h5 class="mb-0 fw-semibold">
+                <i class="bi bi-list-ul me-2"></i>
+                All Requests
+            </h5>
+            <input type="text" id="searchRequest" placeholder="Search by requester or ID..." class="form-control form-control-sm w-25">
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover mb-0 align-middle">
+                    <thead class="table-success">
+                        <tr class="fw-bold">
+                            <th>
+                                <i class="bi bi-hash me-1"></i>
+                                ID
+                            </th>
+                            <th>
+                                <i class="bi bi-person me-1"></i>
+                                Requester
+                            </th>
+                            <th>
+                                <i class="bi bi-calendar3 me-1"></i>
+                                Date
+                            </th>
+                            <th>
+                                <i class="bi bi-flag-fill me-1"></i>
+                                Status
+                            </th>
+                            <th>
+                                <i class="bi bi-check2-square me-1"></i>
+                                Processed
+                            </th>
+                            <th class="text-center">
+                                <i class="bi bi-gear-fill me-1"></i>
+                                Actions
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="requestTableBody">
+                        @foreach (var req in Model.OrderByDescending(r => r.RequestedDate))
+                        {
+                            var statusClass = req.Status switch
+                            {
+                                StockRequestStatus.Approved => "bg-success",
+                                StockRequestStatus.Rejected => "bg-danger",
+                                StockRequestStatus.Pending => "bg-warning text-dark",
+                                _ => "bg-secondary"
+                            };
+
+                            var statusIcon = req.Status switch
+                            {
+                                StockRequestStatus.Approved => "bi-check-circle-fill",
+                                StockRequestStatus.Rejected => "bi-x-circle-fill",
+                                StockRequestStatus.Pending => "bi-clock-history",
+                                _ => "bi-question-circle"
+                            };
+
+                            <tr class="request-row" data-requester="@req.RequestedBy?.UserName?.ToLower()" data-id="@req.Id">
+                                <td class="fw-bold text-primary">#@req.Id</td>
+                                <td>
+                                    <i class="bi bi-person-circle text-muted me-1"></i>
+                                    @(req.RequestedBy?.FirstName ?? "Unknown") @(req.RequestedBy?.LastName ?? "")
+                                </td>
+                                <td>
+                                    <i class="bi bi-calendar-event text-muted me-1"></i>
+                                    @req.RequestedDate.ToString("MMM dd, yyyy")
+                                </td>
+                                <td>
+                                    <span class="badge @statusClass">
+                                        <i class="bi @statusIcon me-1"></i>
+                                        @req.Status
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (req.ProcessedDate.HasValue)
+                                    {
+                                        <span class="text-success">
+                                            <i class="bi bi-check-circle-fill me-1"></i>
+                                            @req.ProcessedDate.Value.ToString("MMM dd, yyyy")
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">
+                                            <i class="bi bi-dash-circle me-1"></i>
+                                            Pending
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <a asp-action="Details" asp-route-id="@req.Id" class="btn btn-sm btn-outline-primary me-1" title="View Details">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    @if (req.Status == StockRequestStatus.Pending)
+                                    {
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-success me-1"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#approveModal"
+                                                data-id="@req.Id"
+                                                title="Approve Request">
+                                            <i class="bi bi-check-circle"></i>
+                                        </button>
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-danger"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#rejectModal"
+                                                data-id="@req.Id"
+                                                title="Reject Request">
+                                            <i class="bi bi-x-circle"></i>
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Approve Modal -->
+<div class="modal fade" id="approveModal" tabindex="-1" aria-labelledby="approveModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="Approve" method="post">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="approveModalLabel">
+                        <i class="bi bi-check-circle me-2"></i>
+                        Approve Request
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="approveRequestId" />
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Are you sure you want to approve this stock request? This action will process the request.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle me-1"></i> Cancel
+                    </button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle me-1"></i> Approve
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Reject Modal -->
+<div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="Reject" method="post">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="rejectModalLabel">
+                        <i class="bi bi-x-circle me-2"></i>
+                        Reject Request
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="rejectRequestId" />
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Are you sure you want to reject this stock request? This action cannot be undone.
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Reason for Rejection (Optional)</label>
+                        <textarea name="reason" class="form-control" rows="3" placeholder="Enter reason for rejection..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle me-1"></i> Cancel
+                    </button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-x-circle me-1"></i> Reject
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Search functionality
+        document.getElementById('searchRequest').addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const rows = document.querySelectorAll('.request-row');
+
+            rows.forEach(row => {
+                const requester = row.getAttribute('data-requester');
+                const id = row.getAttribute('data-id');
+
+                if (requester.includes(searchTerm) || id.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+
+        // Modal population for approve
+        var approveModal = document.getElementById('approveModal');
+        approveModal.addEventListener('show.bs.modal', function (event) {
+            var button = event.relatedTarget;
+            var requestId = button.getAttribute('data-id');
+            document.getElementById('approveRequestId').value = requestId;
+        });
+
+        // Modal population for reject
+        var rejectModal = document.getElementById('rejectModal');
+        rejectModal.addEventListener('show.bs.modal', function (event) {
+            var button = event.relatedTarget;
+            var requestId = button.getAttribute('data-id');
+            document.getElementById('rejectRequestId').value = requestId;
+        });
+    </script>
+}

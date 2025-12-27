@@ -1,0 +1,195 @@
+@using WebApplicationMVC
+@using WebApplicationMVC.ViewModels.Consumables
+@model ConsumableCreateViewModel
+@{
+    ViewData["Title"] = "Create Consumable";
+}
+
+<style>
+    /* Stock Subsystem Unified Color Scheme */
+    .page-header {
+        background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .back-btn {
+        background: white;
+        color: #2c3e50;
+        border: 2px solid white;
+        transition: all 0.3s;
+    }
+
+    .back-btn:hover {
+        background: transparent;
+        color: white;
+        border-color: white;
+    }
+
+    .form-card {
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border: none;
+    }
+
+    .submit-btn {
+        background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+        border: none;
+        padding: 0.75rem 2rem;
+        color: white;
+        transition: transform 0.2s;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+        color: white;
+    }
+
+    .cancel-btn {
+        background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+        border: none;
+        padding: 0.75rem 2rem;
+        color: white;
+        transition: transform 0.2s;
+    }
+
+    .cancel-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(108, 117, 125, 0.3);
+        color: white;
+    }
+
+    .guidelines-card {
+        background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%);
+        border-left: 4px solid #28a745;
+    }
+</style>
+
+<div class="container mt-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="fw-bold mb-2">
+                    <i class="bi bi-plus-circle-fill me-2"></i>
+                    Create Consumable
+                </h2>
+                <p class="mb-0 opacity-75">Add a new consumable item to the system</p>
+            </div>
+            <a asp-action="Index" class="btn back-btn">
+                <i class="bi bi-arrow-left me-2"></i>
+                Back to Consumables
+            </a>
+        </div>
+    </div>
+
+    <!-- Two-column Layout -->
+    <div class="row g-4">
+        <!-- Left Column: Form -->
+        <div class="col-lg-8">
+            <div class="card form-card">
+                <div class="card-header bg-light py-3">
+                    <h5 class="mb-0 fw-semibold">
+                        <i class="bi bi-list-check me-2"></i>
+                        Consumable Details
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" method="post" novalidate>
+                        <!-- Name -->
+                        <div class="mb-3">
+                            <label asp-for="Name" class="form-label fw-semibold">
+                                <i class="bi bi-tag me-2"></i>
+                                Consumable Name <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="Name" class="form-control" placeholder="e.g., Gloves, Surgical Mask..." />
+                            <small class="form-text text-muted">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Consumable names must be unique. Use descriptive and consistent naming.
+                            </small>
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+
+                        <!-- Unit of Measure -->
+                        <div class="mb-3">
+                            <label asp-for="UnitOfMeasure" class="form-label fw-semibold">
+                                <i class="bi bi-rulers me-2"></i>
+                                Unit of Measure <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="UnitOfMeasure" class="form-control" placeholder="e.g., Box, Pack, Unit..." />
+                            <small class="form-text text-muted">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Use descriptive naming e.g., Box, Liters, grams...
+                            </small>
+                            <span asp-validation-for="UnitOfMeasure" class="text-danger"></span>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label fw-semibold">
+                                <i class="bi bi-card-text me-2"></i>
+                                Description
+                            </label>
+                            <textarea asp-for="Description" rows="4" class="form-control" maxlength="1000" placeholder="Describe what this is used for..."></textarea>
+                            <small class="form-text text-muted">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Brief description for other employees. Max 1000 characters.
+                            </small>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <!-- Active Status -->
+                        <div class="form-check form-switch mb-4">
+                            <input asp-for="IsActive" class="form-check-input" />
+                            <label asp-for="IsActive" class="form-check-label fw-semibold">
+                                <i class="bi bi-check-circle me-2"></i>
+                                Active
+                            </label>
+                            <div class="form-text">
+                                Inactive consumables remain in the system but should not be assigned.
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn cancel-btn">
+                                <i class="bi bi-x-circle me-2"></i>
+                                Cancel
+                            </a>
+                            <button class="btn submit-btn" type="submit">
+                                <i class="bi bi-check-circle me-2"></i>
+                                Create Consumable
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Guidelines -->
+        <div class="col-lg-4">
+            <div class="card guidelines-card border-0 shadow-sm">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-3">
+                        <i class="bi bi-lightbulb-fill text-success me-2"></i>
+                        Guidelines
+                    </h6>
+                    <ul class="small mb-0 ps-3">
+                        <li class="mb-2">Pick a clear, unique name (e.g., <em>Gloves</em>, <em>Surgical Mask</em>).</li>
+                        <li class="mb-2">Use the description to help other admins understand the scope of this consumable.</li>
+                        <li class="mb-2">Prefer deactivating over deleting to keep an audit trail.</li>
+                        <li class="mb-0">You can edit or deactivate the consumable at any time after creation.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

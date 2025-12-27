@@ -1,0 +1,380 @@
+﻿@model WebApplicationMVC.ViewModels.WardtockTake.WardtockTakeViewModel
+@{
+    ViewBag.Title = "Stock Take";
+}
+
+<style>
+    /* Stock Subsystem Unified Color Scheme */
+    .page-header {
+        background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-card {
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border: none;
+    }
+
+    .date-ward-section {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .add-item-btn {
+        background: linear-gradient(135deg, #0d6efd 0%, #0257d5 100%);
+        border: none;
+        padding: 0.75rem 1.5rem;
+        color: white;
+        transition: transform 0.2s;
+    }
+
+    .add-item-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(13, 110, 253, 0.3);
+        color: white;
+    }
+
+    .submit-btn {
+        background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+        border: none;
+        padding: 0.75rem 2rem;
+        transition: transform 0.2s;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+    }
+
+    .difference {
+        font-weight: bold;
+    }
+
+    .difference[readonly] {
+        background: #e9ecef;
+        cursor: not-allowed;
+    }
+</style>
+
+<div class="container mt-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="fw-bold mb-2">
+                    <i class="bi bi-clipboard-check-fill me-2"></i>
+                    Stock Take
+                </h2>
+                <p class="mb-0 opacity-75">Perform physical count and reconcile ward inventory</p>
+            </div>
+            <a asp-action="History" class="btn btn-light">
+                <i class="bi bi-clock-history me-2"></i>
+                View History
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            @TempData["Message"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong><i class="bi bi-exclamation-triangle-fill me-2"></i>Validation Errors:</strong>
+            <ul class="mb-0 mt-2">
+                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <li>@error.ErrorMessage</li>
+                }
+            </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Form Card -->
+    <div class="card form-card">
+        <div class="card-header bg-light py-3">
+            <h5 class="mb-0 fw-semibold">
+                <i class="bi bi-list-check me-2"></i>
+                Stock Count Sheet
+            </h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="SubmitStockTake" method="post">
+                <!-- Date and Ward Selection -->
+                <div class="date-ward-section">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-calendar-event me-2"></i>
+                                Stock Take Date
+                            </label>
+                            <input type="date" asp-for="StockTakeDate" value="@DateTime.Now.ToString("yyyy-MM-dd")" readonly class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-hospital me-2"></i>
+                                Ward
+                            </label>
+                            <select id="Wardelect" asp-for="WardId" class="form-select" required>
+                                <option selected disabled>-- Select Ward --</option>
+                                @foreach (var ward in ViewBag.Ward)
+                                {
+                                    <option value="@ward.WardId">@ward.Name</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Item Button -->
+                <div class="mb-3">
+                    <button type="button" class="btn add-item-btn" id="addRowBtn">
+                        <i class="bi bi-plus-circle me-2"></i>
+                        Add Item
+                    </button>
+                </div>
+
+                <!-- Stock Table -->
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="stockTable">
+                        <thead class="table-success">
+                            <tr class="fw-bold">
+                                <th>
+                                    <i class="bi bi-box-seam me-1"></i>
+                                    Consumable
+                                </th>
+                                <th>
+                                    <i class="bi bi-database me-1"></i>
+                                    System Qty
+                                </th>
+                                <th>
+                                    <i class="bi bi-calculator me-1"></i>
+                                    Counted Qty
+                                </th>
+                                <th>
+                                    <i class="bi bi-arrows-expand me-1"></i>
+                                    Difference
+                                </th>
+                                <th>
+                                    <i class="bi bi-chat-left-text me-1"></i>
+                                    Remarks
+                                </th>
+                                <th class="text-center">
+                                    <i class="bi bi-gear-fill me-1"></i>
+                                    Action
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Dynamic rows added here -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="mt-4 text-end">
+                    <button type="submit" class="btn btn-success submit-btn" id="submitBtn">
+                        <i class="bi bi-send-fill me-2"></i>
+                        Submit Stock Take
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Embed consumables in hidden spans -->
+@foreach (var c in ViewBag.WardConsumables)
+{
+    <span class="d-none ward-consumable"
+          data-ward="@c.WardId"
+          data-id="@c.Id"
+          data-name="@c.Name"
+          data-qty="@c.Quantity"
+          data-reorder="@c.ReorderLevel"></span>
+}
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    let selectedConsumables = [];
+    let currentConsumables = [];
+    let rowIndex = 0;
+
+    // Load consumables when ward selected
+    $('#Wardelect').on('change', function(){
+        const wardId = $(this).val();
+        selectedConsumables = [];
+        $('#stockTable tbody').empty();
+        rowIndex = 0;
+
+        currentConsumables = [];
+        $('.ward-consumable').each(function(){
+            if($(this).data('ward') == wardId){
+                currentConsumables.push({
+                    id: $(this).data('id'),
+                    name: $(this).data('name'),
+                    qty: $(this).data('qty'),
+                    reorder: $(this).data('reorder')
+                });
+            }
+        });
+    });
+
+    // Create a new row
+    function createRow(){
+        let options = '<option selected disabled value="">Select consumable</option>';
+        currentConsumables.forEach(c => {
+            if(!selectedConsumables.includes(c.id)){
+                options += `<option value="${c.id}" data-qty="${c.qty}" data-reorder="${c.reorder}">${c.name}</option>`;
+            }
+        });
+
+        const index = rowIndex;
+        rowIndex++;
+
+        return `<tr data-index="${index}">
+            <td><select class="form-select consumableSelect" name="Items[${index}].WardConsumableId" required>${options}</select></td>
+            <td><input type="number" class="form-control system-qty" name="Items[${index}].SystemQuantity" readonly></td>
+            <td><input type="number" class="form-control counted-qty" name="Items[${index}].CountedQuantity" min="0" required></td>
+            <td><input type="number" class="form-control difference" readonly></td>
+            <td><input type="text" class="form-control remarks" name="Items[${index}].Remarks"></td>
+            <td class="text-center"><button type="button" class="btn btn-danger btn-sm removeRowBtn"><i class="bi bi-trash"></i></button></td>
+        </tr>`;
+    }
+
+    // Add row button
+    $('#addRowBtn').on('click', function(){
+        if($('#Wardelect').val()){
+            $('#stockTable tbody').append(createRow());
+        } else {
+            alert('Select a ward first.');
+        }
+    });
+
+    // When consumable selected → fill system quantity, prevent duplicates
+    $('#stockTable').on('change', '.consumableSelect', function(){
+        const row = $(this).closest('tr');
+        const selectedId = parseInt($(this).val());
+        const systemQty = parseInt($(this).find(':selected').data('qty'));
+
+        row.find('.system-qty').val(systemQty);
+        selectedConsumables.push(selectedId);
+
+        // Disable selected in other rows
+        $('#stockTable .consumableSelect').each(function(){
+            $(this).find('option').each(function(){
+                if(selectedConsumables.includes(parseInt($(this).val()))){
+                    $(this).prop('disabled', true);
+                }
+            });
+        });
+    });
+
+    // Counted quantity → difference
+    $('#stockTable').on('input', '.counted-qty', function(){
+        const row = $(this).closest('tr');
+        const systemQty = parseInt(row.find('.system-qty').val()) || 0;
+        const countedQty = parseInt($(this).val()) || 0;
+        row.find('.difference').val(countedQty - systemQty);
+    });
+
+    // Remove row
+    $('#stockTable').on('click', '.removeRowBtn', function(){
+        const row = $(this).closest('tr');
+        const selectedId = parseInt(row.find('.consumableSelect').val());
+        row.remove();
+        selectedConsumables = selectedConsumables.filter(id => id !== selectedId);
+
+        // Re-enable remaining options
+        $('#stockTable .consumableSelect').each(function(){
+            $(this).find('option').prop('disabled', false);
+            $(this).find('option').each(function(){
+                if(selectedConsumables.includes(parseInt($(this).val()))){
+                    $(this).prop('disabled', true);
+                }
+            });
+        });
+    });
+
+    // Form submission validation
+    $('form').on('submit', function(e){
+        const rowCount = $('#stockTable tbody tr').length;
+        const wardSelected = $('#Wardelect').val();
+
+        if(!wardSelected){
+            e.preventDefault();
+            alert('Please select a ward before submitting.');
+            return false;
+        }
+
+        if(rowCount === 0){
+            e.preventDefault();
+            alert('Please add at least one item to the stock take before submitting.');
+            return false;
+        }
+
+        // Validate all rows have required fields
+        let isValid = true;
+        $('#stockTable tbody tr').each(function(){
+            const consumableSelected = $(this).find('.consumableSelect').val();
+            const countedQty = $(this).find('.counted-qty').val();
+
+            if(!consumableSelected || countedQty === '' || countedQty === null){
+                isValid = false;
+                return false; // break the loop
+            }
+        });
+
+        if(!isValid){
+            e.preventDefault();
+            alert('Please complete all required fields in the stock take items.');
+            return false;
+        }
+
+        // Show loading state
+        const submitBtn = $('#submitBtn');
+        submitBtn.prop('disabled', true);
+        submitBtn.html('<span class="spinner-border spinner-border-sm me-2"></span>Submitting...');
+
+        return true;
+    });
+
+    // Auto-dismiss alerts after 5 seconds
+    setTimeout(function() {
+        $('.alert').alert('close');
+    }, 5000);
+</script>

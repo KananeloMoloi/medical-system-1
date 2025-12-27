@@ -1,0 +1,252 @@
+﻿@model WebApplicationMVC.Models.PatientMovement
+
+@{
+    ViewData["Title"] = "Log Patient Movement";
+}
+
+<!-- Add required CSS for Choices.js -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css" />
+<!-- Add Bootstrap Icons (if not already in _Layout.cshtml) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+
+<h2 class="mb-4">Log Patient Movement</h2>
+
+<!-- Display for TempData messages -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"></div>
+
+    <!-- Patient Selection -->
+    <div class="mb-3">
+        <label asp-for="PatientId" class="form-label">Patient *</label>
+        <!-- Added id="patientSelect" for Choices.js -->
+        <select asp-for="PatientId" class="form-select" id="patientSelect" asp-items="ViewBag.PatientId" required>
+            <option value="">-- Search for a Patient --</option>
+        </select>
+        <span asp-validation-for="PatientId" class="text-danger"></span>
+    </div>
+
+    <div class="row">
+        <!-- From Location -->
+        <div class="col-md-6 mb-3">
+            <label asp-for="FromLocation" class="form-label">From Location *</label>
+            <!-- Added id="fromLocationSelect" -->
+            <select asp-for="FromLocation" class="form-select" id="fromLocationSelect" asp-items="ViewBag.Locations" required>
+                <option value="">-- Select Starting Location --</option>
+            </select>
+            <span asp-validation-for="FromLocation" class="text-danger"></span>
+        </div>
+
+        <!-- To Location -->
+        <div class="col-md-6 mb-3">
+            <label asp-for="ToLocation" class="form-label">To Location *</label>
+            <!-- Added id="toLocationSelect" -->
+            <select asp-for="ToLocation" class="form-select" id="toLocationSelect" asp-items="ViewBag.Locations" required>
+                <option value="">-- Select Destination --</option>
+            </select>
+            <span asp-validation-for="ToLocation" class="text-danger"></span>
+        </div>
+    </div>
+
+    <!-- Ward and Bed Selection (Optional) -->
+    <div class="card mb-3" id="wardTransferCard">
+        <!-- Added ID -->
+        <div class="card-header bg-info text-white" id="wardTransferHeader">
+            <!-- Added ID -->
+            <h6 class="mb-0">Ward Transfer (Optional)</h6>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <!-- Ward Selection -->
+                <div class="col-md-6 mb-3">
+                    <label asp-for="ToWardId" class="form-label">Transfer to Ward</label>
+                    <select asp-for="ToWardId" class="form-select" id="wardSelect">
+                        <option value="">-- No Ward Change --</option>
+                        <!-- Cast ViewBag.Wards to prevent errors -->
+                        @foreach (var ward in (IEnumerable<dynamic>)ViewBag.Wards)
+                        {
+                            <option value="@ward.WardId">@ward.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="ToWardId" class="text-danger"></span>
+                </div>
+
+                <!-- Bed Selection -->
+                <div class="col-md-6 mb-3">
+                    <label asp-for="ToBedId" class="form-label">Select Bed</label>
+                    <select asp-for="ToBedId" class="form-select" id="bedSelect" disabled>
+                        <option value="">-- Select Ward First --</option>
+                    </select>
+                    <span asp-validation-for="ToBedId" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Movement Date & Time -->
+    <div class="mb-3">
+        <label asp-for="MovedAt" class="form-label">Movement Date & Time *</label>
+        <input asp-for="MovedAt" type="datetime-local" class="form-control" required />
+        <span asp-validation-for="MovedAt" class="text-danger"></span>
+        <div class="form-text">Movement time cannot be in the future</div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-success">
+            <i class="bi bi-check-circle-fill"></i> Log Movement
+        </button>
+        <!-- Back button is now icon-only -->
+        <a asp-action="Index" class="btn btn-outline-secondary" title="Back to List">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+    </div>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <!-- Add required JS for Choices.js -->
+    <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // --- Common Elements ---
+            const wardSelect = document.getElementById("wardSelect");
+            const bedSelect = document.getElementById("bedSelect");
+            const wardTransferCard = document.getElementById("wardTransferCard");
+            const wardTransferHeader = document.getElementById("wardTransferHeader");
+
+            // Store all ward names from the 'Transfer to Ward' dropdown
+            const wardDropdownOptions = Array.from(wardSelect.options).map(opt => opt.text);
+
+            // --- 1. Initialize Searchable Patient Dropdown ---
+            const patientSelectEl = document.getElementById("patientSelect");
+            const patientChoices = new Choices(patientSelectEl, {
+                searchEnabled: true,
+                removeItemButton: false,
+                itemSelectText: 'Press to select',
+            });
+
+            // --- 2. Initialize "From" and "To" Location Dropdowns ---
+            const fromLocationEl = document.getElementById("fromLocationSelect");
+            const fromLocationChoices = new Choices(fromLocationEl, {
+                searchEnabled: true,
+                itemSelectText: 'Press to select'
+            });
+
+            const toLocationEl = document.getElementById("toLocationSelect");
+            const toLocationChoices = new Choices(toLocationEl, {
+                searchEnabled: true,
+                itemSelectText: 'Press to select'
+            });
+
+
+            // --- 3. Auto-fill "From Location" on patient select ---
+            patientSelectEl.addEventListener("change", function () {
+                const patientId = this.value;
+                if (patientId) {
+                    fetch(`/PatientMovement/GetPatientLocation?id=${patientId}`)
+                        .then(response => response.ok ? response.json() : Promise.reject('Patient location not found'))
+                        .then(data => {
+                            if (data.fromLocation) {
+                                fromLocationChoices.setChoiceByValue(data.fromLocation);
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Error fetching patient location:', error);
+                            fromLocationChoices.setChoiceByValue('');
+                        });
+                } else {
+                    fromLocationChoices.setChoiceByValue('');
+                }
+            });
+
+
+            // --- 4. Load Beds based on Ward ---
+            wardSelect.addEventListener("change", function () {
+                const wardId = this.value;
+                bedSelect.innerHTML = '<option value="">Loading...</option>';
+
+                if (wardId) {
+                    bedSelect.disabled = false;
+                    fetch(`/PatientMovement/GetBedsByWard?wardId=${wardId}`)
+                        .then(response => response.ok ? response.json() : Promise.reject('Network response was not ok'))
+                        .then(beds => {
+                            bedSelect.innerHTML = '<option value="">-- Select Available Bed --</option>';
+                            if (beds.length === 0) {
+                                bedSelect.innerHTML = '<option value="">-- No Available Beds --</option>';
+                                bedSelect.disabled = true;
+                            } else {
+                                beds.forEach(bed => {
+                                    bedSelect.innerHTML += `<option value="${bed.bedId}">${bed.name}</option>`;
+                                });
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Error loading beds:', error);
+                            bedSelect.innerHTML = '<option value="">Error loading beds</option>';
+                        });
+                } else {
+                    bedSelect.disabled = true;
+                    bedSelect.innerHTML = '<option value="">-- Select Ward First --</option>';
+                }
+            });
+
+            // --- 5. NEW: Link "To Location" to "Ward Transfer" Card ---
+            toLocationEl.addEventListener("change", function(event) {
+                const selectedLocationName = event.detail.value;
+
+                // Find if the selected location is in the list of Wards
+                const matchingWardOption = Array.from(wardSelect.options).find(opt => opt.text === selectedLocationName);
+
+                if (matchingWardOption) {
+                    // It's a Ward. Enable the card and auto-select the ward.
+                    wardTransferCard.style.opacity = '1';
+                    wardTransferHeader.classList.remove('bg-secondary');
+                    wardTransferHeader.classList.add('bg-info');
+                    wardSelect.disabled = false;
+
+                    // Set the value and trigger 'change' to load beds
+                    wardSelect.value = matchingWardOption.value;
+                    wardSelect.dispatchEvent(new Event('change'));
+
+                } else {
+                    // It's a Temporary Location (like "X-Ray"). Disable the card.
+                    wardTransferCard.style.opacity = '0.6';
+                    wardTransferHeader.classList.add('bg-secondary');
+                    wardTransferHeader.classList.remove('bg-info');
+
+                    // Reset and disable ward/bed selection
+                    wardSelect.value = "";
+                    wardSelect.disabled = true;
+                    bedSelect.value = "";
+                    bedSelect.innerHTML = '<option value="">-- Select Ward First --</option>';
+                    bedSelect.disabled = true;
+                }
+            });
+
+            
+            toLocationEl.dispatchEvent(new Event('change'));
+
+        });
+    </script>
+}
+

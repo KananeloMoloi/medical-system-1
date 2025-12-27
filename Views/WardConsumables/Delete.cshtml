@@ -1,0 +1,54 @@
+@model WebApplicationMVC.ViewModels.WardConsumables.WardConsumableViewModel
+
+@{
+    ViewData["Title"] = "Delete Consumable Assignment";
+}
+
+<div class="container mt-4">
+    <h4 class="mb-3 text-danger">Confirm Deletion</h4>
+
+    <div class="alert alert-warning">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        Are you sure you want to remove <strong>@Model.ConsumableName</strong> from <strong>@Model.WardName</strong>?
+        This action cannot be undone.
+    </div>
+
+    <div class="card p-3">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Ward</dt>
+            <dd class="col-sm-9">@Model.WardName</dd>
+
+            <dt class="col-sm-3">Consumable</dt>
+            <dd class="col-sm-9">@Model.ConsumableName</dd>
+
+            <dt class="col-sm-3">Current Quantity</dt>
+            <dd class="col-sm-9">@Model.Quantity</dd>
+
+            <dt class="col-sm-3">Reorder Level</dt>
+            <dd class="col-sm-9">@Model.ReorderLevel</dd>
+
+            <dt class="col-sm-3">Last Updated</dt>
+            <dd class="col-sm-9">@Model.LastUpdated.ToString("yyyy-MM-dd")</dd>
+        </dl>
+    </div>
+
+    <form asp-action="Delete" method="post" class="mt-3">
+        <input type="hidden" name="wardId" value="@Model.WardId" />
+        <input type="hidden" name="consumableId" value="@Model.ConsumableId" />
+
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash me-1"></i> Confirm Delete
+        </button>
+        <a asp-action="Index" class="btn btn-secondary ms-2">
+            <i class="bi bi-x-circle me-1"></i> Cancel
+        </a>
+    </form>
+</div>
+
+@section Styles {
+    <style>
+        .txt {
+            color: #8C1538;
+        }
+    </style>
+}

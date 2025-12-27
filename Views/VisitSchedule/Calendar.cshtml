@@ -1,0 +1,62 @@
+﻿@model WebApplicationMVC.ViewModels.CalendarView
+@{
+    ViewData["Title"] = "Calendar";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- FullCalendar CSS -->
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css" rel="stylesheet" />
+
+
+<div class="container mt-5">
+
+    <!--Back Button-->
+    <div class="row mb-3">  
+        <div class="col">
+
+            <a asp-action="Details" asp-controller="VisitSchedule" asp-route-id="@Model.PatientId" class="btn btn-secondary mb-3">
+                <i class="fas fa-arrow-left"></i> Back to Visit Schedules
+            </a>
+        </div>
+    </div>
+
+    <div id="calendar"></div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var calendarEl = document.getElementById('calendar');
+
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,timeGridDay'
+                },
+               events:'@Url.Action("GetSchedule","VisitSchedule")?id=@Model.PatientId',
+                       eventClick: function(info){
+                alert('Visit Schedule: ' + info.event.title + '\nReason: ' + info.event.extendedProps.reason);
+            },
+        
+                // Click empty date -> redirect to Create form
+                dateClick: function (info) {
+                    window.location.href = '@Url.Action("Create", "VisitSchedule", new { id = Model.PatientId })'
+                                            + '?date=' + info.dateStr;
+                },
+
+                // Click event -> maybe later show details/edit
+                eventClick: function (info) {
+                    alert('VisitSchedule: ' + info.event.title);
+                }
+
+            });
+            calendar.render();
+        });
+    </script>
+}

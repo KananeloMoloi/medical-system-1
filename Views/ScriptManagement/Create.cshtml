@@ -1,0 +1,349 @@
+﻿@using WebApplicationMVC.ViewModels
+@using Microsoft.AspNetCore.Mvc.ViewFeatures
+@using Microsoft.AspNetCore.Mvc.ModelBinding
+@model PrescriptionCreateViewModel
+
+@{
+    // Ensure ViewData is available (defensive: protects against contexts where the Razor view isn't
+    // initialized with a ViewDataDictionary and avoids NullReferenceException).
+    if (ViewData == null)
+    {
+        ViewData = new ViewDataDictionary<PrescriptionCreateViewModel>(
+            new EmptyModelMetadataProvider(), new ModelStateDictionary())
+        {
+            Model = Model
+        };
+    }
+
+    ViewData["Title"] = "Create Prescription";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">New Prescription</h2>
+        <a asp-controller="Patient" asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Patients
+        </a>
+    </div>
+
+    <!-- Patient Information Card -->
+    @if (Model?.Patient != null)
+    {
+        <div class="card mb-4 border-primary">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-person-fill"></i> Patient Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Name:</strong> @Model.Patient.FullName</p>
+                        <p><strong>Email:</strong> @(Model.Patient.Email ?? "N/A")</p>
+                        <p><strong>Contact:</strong> @(Model.Patient.ContactNumber ?? "N/A")</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Date of Birth:</strong> @Model.Patient.DateOfBirth.ToShortDateString()</p>
+                        <p><strong>Gender:</strong> @(Model.Patient.Gender ?? "N/A")</p>
+                        @if (Model.Patient.Ward != null)
+                        {
+                            <p><strong>Ward:</strong> <span class="badge bg-info">@Model.Patient.Ward.Name</span></p>
+                        }
+                        else
+                        {
+                            <p><strong>Ward:</strong> <span class="badge bg-secondary">Not Assigned</span></p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Prescription Form -->
+    <form asp-action="Create" method="post" id="prescriptionForm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="PatientId" />
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <strong><i class="bi bi-exclamation-triangle-fill"></i> Validation Errors:</strong>
+                <ul class="mb-0 mt-2">
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <li>@error.ErrorMessage</li>
+                    }
+                </ul>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <div class="card mb-4">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0"><i class="bi bi-file-medical"></i> Prescription Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label asp-for="Notes" class="form-label">Clinical Notes / Instructions</label>
+                    <textarea asp-for="Notes" class="form-control" rows="4" placeholder="Enter any clinical notes, special instructions, or observations..."></textarea>
+                    <span asp-validation-for="Notes" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prescription Items -->
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-capsule"></i> Prescription Items</h5>
+                <button type="button" class="btn btn-light btn-sm" id="add-item">
+                    <i class="bi bi-plus-circle"></i> Add Item
+                </button>
+            </div>
+            <div class="card-body">
+                <div id="items-container">
+                    <!-- Items will be added here dynamically -->
+                </div>
+                <div id="empty-message" class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> Click "Add Item" to add medications or consumables to this prescription.
+                </div>
+            </div>
+        </div>
+
+        <!-- Available Medications & Consumables Reference -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card border-primary">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0"><i class="bi bi-capsule-pill"></i> Available Medications in Ward</h6>
+                    </div>
+                    <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                        @if (Model?.WardMedications != null && Model.WardMedications.Any())
+                        {
+                            <table class="table table-sm table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Qty</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var med in Model.WardMedications)
+                                    {
+                                        <tr>
+                                            <td><small>@med.Id</small></td>
+                                            <td><strong>@(med.Medication?.Name ?? "Unknown")</strong><br /><small class="text-muted">@(med.Medication?.Description ?? "")</small></td>
+                                            <td><span class="badge bg-primary">@med.Quantity</span></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <p class="text-muted">No medications available in this ward.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card border-info">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0"><i class="bi bi-box-seam"></i> Available Consumables in Ward</h6>
+                    </div>
+                    <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                        @if (Model?.WardConsumables != null && Model.WardConsumables.Any())
+                        {
+                            <table class="table table-sm table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Qty</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var cons in Model.WardConsumables)
+                                    {
+                                        <tr>
+                                            <td><small>@cons.Id</small></td>
+                                            <td><strong>@(cons.Consumable?.Name ?? "Unknown")</strong><br /><small class="text-muted">@(cons.Consumable?.Description ?? "")</small></td>
+                                            <td><span class="badge bg-info">@cons.Quantity</span></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <p class="text-muted">No consumables available in this ward.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit Buttons -->
+        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+            <a asp-controller="Patient" asp-action="Index" class="btn btn-secondary">
+                <i class="bi bi-x-circle"></i> Cancel
+            </a>
+            <button type="submit" class="btn btn-success btn-lg">
+                <i class="bi bi-check-circle"></i> Submit Prescription
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+
+    <script>
+        // Data for dropdowns
+        const medications = @Html.Raw(Json.Serialize(
+            (Model?.WardMedications ?? new List<WebApplicationMVC.Models.WardMedication>())
+            .Where(m => m.Medication != null)
+            .Select(m => new {
+                id = m.Id,
+                name = m.Medication.Name ?? "Unknown",
+                description = m.Medication.Description ?? "",
+                quantity = m.Quantity
+            })
+        ));
+
+        const consumables = @Html.Raw(Json.Serialize(
+            (Model?.WardConsumables ?? new List<WebApplicationMVC.Models.WardConsumable>())
+            .Where(c => c.Consumable != null)
+            .Select(c => new {
+                id = c.Id,
+                name = c.Consumable.Name ?? "Unknown",
+                description = c.Consumable.Description ?? "",
+                quantity = c.Quantity
+            })
+        ));
+
+        let itemIndex = 0;
+
+        document.getElementById('add-item').addEventListener('click', function() {
+            addNewItem();
+        });
+
+        function addNewItem() {
+            const container = document.getElementById('items-container');
+            const emptyMessage = document.getElementById('empty-message');
+
+            if (emptyMessage) {
+                emptyMessage.style.display = 'none';
+            }
+
+            const itemDiv = document.createElement('div');
+            itemDiv.classList.add('border', 'p-3', 'mb-3', 'rounded', 'bg-light');
+            itemDiv.id = `item-${itemIndex}`;
+
+            itemDiv.innerHTML = `
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="mb-0 text-primary"><i class="bi bi-prescription2"></i> Item #${itemIndex + 1}</h6>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="removeItem(${itemIndex})">
+                        <i class="bi bi-trash"></i> Remove
+                    </button>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Item Type <span class="text-danger">*</span></label>
+                        <select name="Items[${itemIndex}].Type" class="form-select item-type" data-index="${itemIndex}" required>
+                            <option value="">-- Select Type --</option>
+                            <option value="Medication">Medication</option>
+                            <option value="Consumable">Consumable</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Select Item <span class="text-danger">*</span></label>
+                        <select name="Items[${itemIndex}].ItemId" class="form-select item-select" id="itemSelect-${itemIndex}" required disabled>
+                            <option value="">-- First Select Type --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Frequency <span class="text-danger">*</span></label>
+                        <input type="text" name="Items[${itemIndex}].Frequency" class="form-control"
+                               placeholder="e.g., 3 times daily, Every 8 hours" required />
+                        <small class="text-muted">How often should this be taken/used?</small>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Duration <span class="text-danger">*</span></label>
+                        <input type="text" name="Items[${itemIndex}].Duration" class="form-control"
+                               placeholder="e.g., 7 days, 2 weeks, Until discharge" required />
+                        <small class="text-muted">How long should this treatment continue?</small>
+                    </div>
+                </div>
+            `;
+
+            container.appendChild(itemDiv);
+
+            // Add event listener to type dropdown
+            const typeSelect = itemDiv.querySelector('.item-type');
+            typeSelect.addEventListener('change', function(e) {
+                handleTypeChange(e.target.dataset.index, e.target.value);
+            });
+
+            itemIndex++;
+        }
+
+        function handleTypeChange(index, type) {
+            const itemSelect = document.getElementById(`itemSelect-${index}`);
+            itemSelect.innerHTML = '<option value="">-- Select Item --</option>';
+            itemSelect.disabled = false;
+
+            let items = [];
+            if (type === 'Medication') {
+                items = medications;
+            } else if (type === 'Consumable') {
+                items = consumables;
+            }
+
+            items.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item.id;
+                option.textContent = `${item.name} (Qty: ${item.quantity})`;
+                if (item.description) {
+                    option.title = item.description;
+                }
+                itemSelect.appendChild(option);
+            });
+        }
+
+        function removeItem(index) {
+            const itemDiv = document.getElementById(`item-${index}`);
+            if (itemDiv) {
+                itemDiv.remove();
+            }
+
+            // Show empty message if no items
+            const container = document.getElementById('items-container');
+            const emptyMessage = document.getElementById('empty-message');
+            if (container.children.length === 0 && emptyMessage) {
+                emptyMessage.style.display = 'block';
+            }
+        }
+
+        // Form validation
+        document.getElementById('prescriptionForm').addEventListener('submit', function(e) {
+            const container = document.getElementById('items-container');
+            if (container.children.length === 0) {
+                e.preventDefault();
+                alert('Please add at least one item to the prescription.');
+                return false;
+            }
+        });
+
+        // Add first item automatically on page load
+        window.addEventListener('load', function() {
+            // Optional: Uncomment to auto-add first item
+            // addNewItem();
+        });
+    </script>
+}

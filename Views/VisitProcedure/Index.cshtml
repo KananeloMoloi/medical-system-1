@@ -1,0 +1,217 @@
+﻿@model WebApplicationMVC.ViewModels.VisitProcedureViewModel
+@{
+    ViewData["Title"] = "Visit Procedures";
+}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<div class="container mt-5">
+    <div class="row mb-3">
+        <div class="col">
+            <a asp-action="Details" asp-controller="Visit" asp-route-id="@Model.PatientId" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-left"></i> Back to Visit List
+            </a>
+        </div>
+
+    </div>
+    <!-- Alerts -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["DeleteMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            @TempData["DeleteMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            <!-- Card Header with Actions -->
+            <div class="card-header text-white d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2"
+                 style="background-color: #8B1538; padding: 1rem 1.5rem;">
+                <h4 class="mb-0">Procedures for @Model.PatientName (@Model.VisitDate.ToShortDateString())</h4>
+                <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#addProcedureModal">
+                    <i class="bi bi-plus-circle me-1"></i> Add Procedure
+                </button>
+            </div>
+
+            <!-- Procedures Table -->
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Procedure Name</th>
+                            <th>Custom Procedure Name</th>
+                            <th>Details</th>
+                            <th>Time Performed</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Procedures != null && Model.Procedures.Any())
+                        {
+                            @foreach (var proc in Model.Procedures)
+                            {
+                                <tr>
+                                    <td>@proc.Id</td>
+                                    <td>@proc.ProceduralName</td>
+                                    <td>
+                                        @(
+                                          proc.ProceduralName == "Other"
+                                          ? (string.IsNullOrEmpty(proc.CustomProcedureName) ? "-" : proc.CustomProcedureName)
+                                          : "-"
+                                          )
+                                </td>
+                                    <td>@proc.Details</td>
+                                    <td>@proc.TimePerformed?.ToString("g")</td>
+                                    <td>
+                                        <a asp-action="Edit" asp-route-id="@proc.Id" class="btn btn-sm btn-outline-primary me-1" title="Edit">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal-@proc.Id" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+
+                                        <!-- Delete Confirmation Modal -->
+                                        <div class="modal fade" id="confirmDeleteModal-@proc.Id" tabindex="-1">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <form asp-action="Delete" asp-route-id="@proc.Id" method="post">
+                                                        <div class="card-header bg-danger text-white text-center rounded-top-4 py-3">
+                                                            <h4 class="mb-0">
+                                                                <i class="fa-solid fa-triangle-exclamation me-2"></i> Confirm Delete
+                                                            </h4>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            Are you sure you want to delete <strong>@proc.ProceduralName</strong>?
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="submit" class="btn btn-danger">Yes, Delete</button>
+                                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted">No Procedures were performed during this visit.</td>
+                            </tr>
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Add Procedure Modal -->
+            <div class="modal fade" id="addProcedureModal" tabindex="-1" aria-labelledby="addProcedureLabel" aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <form asp-action="CreateProcedure" asp-controller="VisitProcedure" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="modal-header card-header text-white d-flex justify-content-between align-items-center rounded-top"
+                                 style="background-color: #8B1538; padding: 1rem 1.5rem;">
+                                <h5 class="modal-title" id="addProcedureLabel">New Procedure</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <input type="hidden" asp-for="VisitId" />
+                                @* <div asp-validation-summary="All" class="text-danger mb-3"></div> *@
+                                <div class="mb-3">
+                                    <label asp-for="ProceduralName" class="form-label fw-semibold">Procedure</label>
+                                    <select asp-for="ProceduralName" class="form-select" id="procedureSelect">
+                                        <option value="">-- Select Procedure --</option>
+                                        <option value="IV Drip Change">IV Drip Change</option>
+                                        <option value="Catheter Insertion">Catheter Insertion</option>
+                                        <option value="Wound Dressing">Wound Dressing</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                    <span asp-validation-for="ProceduralName" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3" id="customProcedureGroup" style="display:none;">
+                                    <label asp-for="CustomProcedureName" class="form-label fw-semibold">Custom Procedure Name</label>
+                                    <input asp-for="CustomProcedureName" class="form-control" />
+                                    <span asp-validation-for="CustomProcedureName" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="Details" class="form-label">Details</label>
+                                    <textarea asp-for="Details" name="Details" class="form-control" rows="3"></textarea>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="TimePerformed" class="form-label">Time Performed</label>
+                                    <input asp-for="TimePerformed" name="TimePerformed" type="datetime-local" class="form-control" />
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="submit" class="btn btn-success"><i class="bi bi-save me-1"></i> Save</button>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+       </div>
+    </div>
+
+   
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const procedureSelect = document.getElementById("procedureSelect");
+            const customGroup = document.getElementById("customProcedureGroup");
+
+            function toggleCustomInput() {
+                customGroup.style.display = procedureSelect.value === "Other" ? "block" : "none";
+            }
+
+            procedureSelect.addEventListener("change", toggleCustomInput);
+            toggleCustomInput(); // Run on page load
+        });
+    </script>
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                var modal = new bootstrap.Modal(document.getElementById('addProcedureModal'));
+                modal.show();
+            });
+        </script>
+    }
+    
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+
+}

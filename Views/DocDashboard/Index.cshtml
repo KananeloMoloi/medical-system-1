@@ -1,0 +1,403 @@
+﻿@model WebApplicationMVC.ViewModels.DashBoardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+<div class="container mt-4">
+    <!-- Welcome message -->
+    <div class="card shadow-sm rounded-4 text-center p-3 mb-4" style="border: 2px solid #800000;">
+    <div class="card-body">
+        <i class="bi bi-person-circle fs-2 text-primary mb-2"></i>
+        <h4 class="fw-bold mb-1">Welcome back,Dr @Model.UserFullName!</h4>
+        <p class="text-muted mb-0">Here’s an overview of your current system statistics.</p>
+    </div>
+</div>
+
+    <div class="row g-3">
+        <!-- Total Patients -->
+        <div class="col-6 col-md-3 mb-3">
+            <div class="card shadow-sm border border-2 border-primary text-center p-3 rounded-4 h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <i class="bi bi-people-fill fs-3 text-primary"></i>
+                    <h6 class="mt-2 mb-0">Total Patients</h6>
+                    <h5 class="fw-bold text-dark">@Model.TotalPatients</h5>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admitted Patients -->
+        <div class="col-6 col-md-3 mb-3">
+            <div class="card shadow-sm border border-2 border-success text-center p-3 rounded-4 h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <i class="bi bi-person-check-fill fs-3 text-success"></i>
+                    <h6 class="mt-2 mb-0">Admitted Patients</h6>
+                    <h5 class="fw-bold text-dark">@Model.ActivePatients</h5>
+                </div>
+            </div>
+        </div>
+
+        <!-- Discharged Patients -->
+        <div class="col-6 col-md-3 mb-3">
+            <div class="card shadow-sm border-2 border-warning text-center p-3 rounded-4 h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div>
+                        <i class="bi bi-box-arrow-right fs-3 text-warning"></i>
+                        <h6 class="mt-2 mb-0">Discharged</h6>
+                        <h5 class="fw-bold text-dark">@Model.DischargedPatients</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- View All Button -->
+        <div class="col-6 col-md-3 mb-3">
+            <div class="card shadow-sm border-2 border-secondary text-center p-3 rounded-4 h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div>
+                        <i class="bi bi-list-ul fs-3 text-black"></i>
+                        <h6 class="mt-2 mb-2 text-black">All Patients</h6>
+                    </div>
+                    <a asp-controller="PatientFolder" asp-action="Index" class="btn rounded-pill text-white px-4 mt-2"
+                       style="background-color:#800000;">
+                        <i class="bi bi-eye"></i> View All
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   
+</div>
+
+
+<div class="row g-4 align-items-stretch">
+    <!-- Visit Schedule Overview (Left Column) -->
+    <div class="col-lg-4 col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body d-flex flex-column align-items-center p-4">
+                <h6 class="card-title mb-3 text-center fw-bold" style="color:#800000;">
+                    Visit Schedule Overview
+                </h6>
+
+                <!-- Chart -->
+                <div style="width:220px; height:220px;">
+                    <canvas id="visitScheduleChart"></canvas>
+                </div>
+
+                <!-- Badges -->
+                <div class="row text-center mt-3 w-100">
+                    <div class="col-6 mb-2"><span class="badge bg-primary ">Confirmed: @Model.ConfirmedVisits</span></div>
+                    <div class="col-6 mb-2"><span class="badge bg-secondary">Scheduled: @Model.ScheduledVisits</span></div>
+                    <div class="col-6"><span class="badge bg-success">Completed: @Model.CompletedVisits</span></div>
+                    <div class="col-6"><span class="badge bg-danger">Cancelled: @Model.CancelledVisits</span></div>
+                </div>
+
+                <!-- Buttons -->
+                <div class="mt-4 d-flex flex-column gap-2 w-100">
+                    <a asp-controller="VisitSchedule" asp-action="Index"
+                       class="btn rounded-pill text-white px-4"
+                       style="background-color:#800000;">
+                        <i class="bi bi-card-list"></i>
+                        View All Visit Schedules
+                    </a>
+                   
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Patients Ready for Discharge (Right Column) -->
+    <div class="col-lg-8 col-md-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-3" style="background-color: #8B1538; padding: 1rem 1.5rem;">
+                    <h5 class="fw-bold text-white mb-0">
+                        <i class="bi bi-clipboard-check text-white me-2"></i> Patients Ready for Discharge
+                    </h5>
+                </div>
+                <!-- Table (Responsive) -->
+                <div class="table-responsive flex-grow-1">
+                    <table class="table table-hover table-bordered align-middle">
+                        <thead class="table-light text-center">
+                            <tr>
+                                <th>Patient Full Name</th>
+                                <th>Diagnosis Summary</th>
+                                <th>Instructions</th>
+                                <th>Follow-Up Date</th>
+                                <th>Discharge Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                var patients = ViewBag.ReadyForDischargePatients as IEnumerable<WebApplicationMVC.Models.Patient>;
+                            }
+
+                            @if (patients != null && patients.Any())
+                            {
+                                foreach (var patient in patients)
+                                {
+                                    var instruction = patient.DischargeInstructions?
+                                    .Where(d => d.IsDeleted) // ✅ only show active instructions
+                                    .OrderByDescending(d => d.CreatedAt)
+                                    .FirstOrDefault();
+
+                                    <tr>
+                                        <td class="text-center">@patient.FullName</td>
+                                        <td>@(instruction?.DiagnosisSummary ?? "—")</td>
+                                        <td>@(instruction?.Instructions ?? "—")</td>
+                                        <td>@(instruction?.FollowUpDate?.ToShortDateString() ?? "—")</td>
+                                        <td>@(instruction?.DischargeDate?.ToShortDateString() ?? "—")</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">No patients ready for discharge.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div>
+                    <a asp-controller="DischargeInstruction" asp-action="Index"
+                       class="btn rounded-pill text-white px-4"
+                       style="background-color:#800000;">
+                        <i class="bi bi-clipboard2-check me-1"></i> View Discharge Instructions
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Patient Instructions Panel -->
+<div class="row mt-4">
+    <div class="col-md-12 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header d-flex justify-content-between align-items-center"
+                 style="background-color: #8B1538; padding: 1rem 1.5rem;">
+                <h5 class="mb-0 text-white">
+                    <i class="bi bi-file-medical text-white me-2"></i>
+                    Recent Patient Instructions
+                </h5>
+            </div>
+            
+            <div class="card-body">
+                
+                <!-- Filters -->
+                <div class="d-flex align-items-center mb-3">
+                    <!-- Status Filter -->
+                    <label for="statusFilter" class="me-2 fw-semibold text-secondary">
+                        <i class="bi bi-funnel me-1"></i> Filter by Status
+                    </label>
+                    <select id="statusFilter" class="form-select form-select-sm w-auto me-3 shadow-sm">
+                        <option value="">All</option>
+                        <option value="Active" class="text-info">Active</option>
+                        <option value="Expired" class="text-warning">Expired</option>
+                        <option value="Completed" class="text-bg-success">Completed</option>
+                        <option value="Cancelled" class="text-danger">Cancelled>Cancelled</option>
+                        <option value="Draft" class="text-primary">Draft</option>
+                    </select>
+
+                    <!-- Category Filter -->
+                    <label for="categoryFilter" class="me-2 fw-semibold text-secondary">
+                        <i class="bi bi-tags me-1"></i> Filter by Category
+                    </label>
+                    <select id="categoryFilter" class="form-select form-select-sm w-auto shadow-sm">
+                        <option value="">All</option>
+                        <option value="General" class="text-secondary">General</option>
+                        <option value="Medication" class="text-primary">Medication</option>
+                        <option value="Exercise" class="text-success">Exercise </option>
+                        <option value="Diet" class="text-warning">Diet</option>
+                        <option value="PostSurgery" class="text-info">Post-Surgery</option>
+                        <option value="Follow-up" class="text-dark">Follow-up</option>
+                        <option value="Other" class="text-danger">Other</option>
+                    </select>
+                </div>
+
+                @if (Model.PatientInstructions != null && Model.PatientInstructions.Any(i => i.IsDeleted))
+                {
+                    <div class="table-responsive">
+                        <table id="instructionTable" class="table table-bordered table-hover align-middle">
+                            <thead class="text-white" style="background-color: #8B1538;">
+                                <tr>
+                                    <th>Patient</th>
+                                    <th>Visit Date</th>
+                                    <th>Instruction</th>
+                                    <th>Category</th>
+                                    <th>Other Details</th>
+                                    <th>Status</th>
+                                    <th>Cancellation Reason</th>
+                                    <th>Created</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var instruction in Model.PatientInstructions
+                                                            .Where(i => i.IsDeleted && i.Visit != null && i.Visit.Patient != null)
+                                                            .OrderByDescending(i => i.CreatedAt)
+                                                            .Take(5))
+                                {
+                                    <tr data-status="@instruction.Status" data-category="@instruction.Category">
+                                        <td>@instruction.Visit.Patient.FirstName @instruction.Visit.Patient.LastName</td>
+                                        <td>@instruction.Visit.VisitDate.ToShortDateString()</td>
+                                        <td>@instruction.InstructionText</td>
+                                        <!-- Category -->
+                                        <td class="text-center">
+                                            @switch (instruction.Category)
+                                            {
+                                                case "General":
+                                                    @:<span class="badge bg-secondary">General</span>
+                                                    break;
+                                                case "Medication":
+                                                    @:<span class="badge bg-primary">Medication</span>
+                                                    break;
+                                                case "Exercise":
+                                                    @:<span class="badge bg-success">Exercise</span>
+                                                    break;
+                                                case "Diet":
+                                                    @:<span class="badge bg-warning text-dark">Diet</span>
+                                                    break;
+                                                case "PostSurgery":
+                                                    @:<span class="badge bg-info text-dark">Post-Surgery</span>
+                                                    break;
+                                                case "Follow-up":
+                                                    @:<span class="badge bg-dark">Follow-up</span>
+                                                    break;
+                                                case "Other":
+                                                    @:<span class="badge bg-danger" title="@instruction.OtherDetails">Other</span>
+                                                    break;
+                                                default:
+                                                    @:<span class="badge bg-light text-dark">@instruction.Category</span>
+                                                    break;
+                                            }
+                                        </td>
+                                        <!-- Other Details Column -->
+                                        <td>@(instruction.Category == "Other" ? instruction.OtherDetails : "-")</td>
+                                        <!-- Status -->
+                                        <td class="text-center">
+                                            @switch (instruction.Status)
+                                            {
+                                                case "Active":
+                                                    @:<span class="badge bg-info text-dark">Active</span>
+                                                    break;
+                                                case "Expired":
+                                                    @:<span class="badge bg-warning text-dark">Expired</span>
+                                                    break;
+                                                case "Completed":
+                                                    @:<span class="badge bg-success">Completed</span>
+                                                    break;
+                                                case "Cancelled":
+                                                    @:<span class="badge bg-danger" title="@instruction.CancellationReason">Cancelled</span>
+                                                    break;
+                                                case "Draft":
+                                                    @:<span class="badge bg-primary">Draft</span>
+                                                    break;
+                                                default:
+                                                    @:<span class="badge bg-secondary">@instruction.Status</span>
+                                                    break;
+                                            }
+                                        </td>
+
+                                        <!-- Cancellation Reason Column -->
+                                        <td>@(instruction.Status == "Cancelled" ? instruction.CancellationReason : "-")</td>
+
+                                        <td>@instruction.CreatedAt.ToString("g")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center text-muted py-3">
+                        <i class="fas fa-info-circle me-2"></i>
+                        No active instructions found.
+                    </div>
+                }
+
+                <div class="text-end mt-3">
+                        <a asp-action="Index" asp-controller="Visit" class="btn rounded-pill text-white px-4"
+                           style="background-color:#800000;">
+                            
+                        <i class="fas fa-list me-1"></i> All Visits
+                    </a>
+                </div>
+            </div>
+            
+           </div>
+        </div>
+    </div>
+
+
+@section Scripts {
+    <!-- Chart.js (CDN) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const ctx = document.getElementById('visitScheduleChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Confirmed', 'Scheduled', 'Completed', 'Cancelled'],
+                datasets: [{
+                    data: [
+                            @Model.ConfirmedVisits,
+                            @Model.ScheduledVisits,
+                            @Model.CompletedVisits,
+                            @Model.CancelledVisits
+                        ],
+                    backgroundColor: [
+                        '#0d6efd', // Confirmed - blue
+                        '#0dcaf0', // Scheduled - light blue
+                        '#198754', // Completed- green
+                        '#dc3545'  // Cancelled - red
+                    ],
+                    borderColor: '#fff',
+                    borderWidth: 2
+                }]
+            }, 
+            options: {
+                responsive: true,
+                cutout: '65%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: '#444', font: { size: 13 } }
+                    },
+                    title: {
+                        display: false
+                    }
+                }
+            }
+        });
+    </script>
+
+    <script>
+        function filterInstructions() {
+            var status = document.getElementById("statusFilter").value.toLowerCase();
+            var category = document.getElementById("categoryFilter").value.toLowerCase();
+            var rows = document.querySelectorAll("#instructionTable tbody tr");
+
+            rows.forEach(function (row) {
+                var rowStatus = row.getAttribute("data-status").toLowerCase();
+                var rowCategory = row.getAttribute("data-category").toLowerCase();
+
+                var show = (status === "" || rowStatus === status) &&
+                           (category === "" || rowCategory === category);
+
+                row.style.display = show ? "" : "none";
+            });
+        }
+
+        document.getElementById("statusFilter").addEventListener("change", filterInstructions);
+        document.getElementById("categoryFilter").addEventListener("change", filterInstructions);
+    </script>
+}
+
+

@@ -1,0 +1,240 @@
+﻿@model WebApplicationMVC.ViewModels.PatientView
+
+@{
+    ViewData["Title"] = "Patient Instructions";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+<div class="container mt-5">
+
+    <!-- Alerts -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["DeleteMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            @TempData["DeleteMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Back Button -->
+    <div class="mb-4">
+        <a asp-action="Details" asp-controller="Visit" asp-route-id="@Model.Patient.Id"
+           class="btn btn-outline-secondary shadow-sm">
+            <i class="bi bi-arrow-left me-2"></i> Back to Visit List
+        </a>
+    </div>
+
+    <!-- Main Card -->
+    <div class="card border-0 shadow-lg rounded-3">
+        <div class="card-header text-white d-flex justify-content-between align-items-center rounded-top"
+             style="background-color: #8B1538; padding: 1rem 1.5rem;">
+            <h4 class="mb-0">
+                <i class="bi bi-journal-medical me-2"></i> Patient Instructions
+            </h4>
+            <a asp-action="Create" asp-controller="PatientInstruction" asp-route-visitId="@Model.Visits.FirstOrDefault()?.Id"
+               class="btn btn-light btn-sm fw-semibold text-dark shadow-sm">
+                <i class="bi bi-plus-circle me-2"></i> Add New
+            </a>
+        </div>
+
+        <div class="card-body p-4">
+
+            <!-- Filter Row -->
+            <div class="row mb-3 g-2 align-items-center">
+                <!-- Status Filter -->
+                <div class="col-auto d-flex align-items-center">
+                    <label for="statusFilter" class="me-2 fw-semibold text-secondary mb-0">
+                        <i class="bi bi-funnel me-1"></i> Filter by Status
+                    </label>
+                    <select id="statusFilter" class="form-select form-select-sm shadow-sm">
+                        <option value="">All</option>
+                        <option value="Active" class="text-info">Active</option>
+                        <option value="Expired" class="text-warning">Expired</option>
+                        <option value="Completed" class="text-bg-success">Completed</option>
+                        <option value="Cancelled" class="text-danger">Cancelled</option>
+                        <option value="Draft" class="text-primary">Draft</option>
+                    </select>
+                </div>
+
+                <!-- Category Filter -->
+                <div class="col-auto d-flex align-items-center">
+                    <label for="categoryFilter" class="me-2 fw-semibold text-secondary mb-0">
+                        <i class="bi bi-tags me-1"></i> Filter by Category
+                    </label>
+                    <select id="categoryFilter" class="form-select form-select-sm shadow-sm">
+                        <option value="">All</option>
+                        <option value="General" class="text-secondary">General</option>
+                        <option value="Medication" class="text-primary">Medication</option>
+                        <option value="Exercise" class="text-success">Exercise</option>
+                        <option value="Diet" class="text-warning">Diet</option>
+                        <option value="PostSurgery" class="text-info">Post-Surgery</option>
+                        <option value="Followup" class="text-dark">Follow-up</option>
+                        <option value="Other" class="text-danger">Other</option>
+                    </select>
+                </div>
+            </div>
+
+
+            <!-- Table -->
+            <div class="table-responsive">
+                <table id="instructionTable" class="table table-hover align-middle shadow-sm">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Instruction Text</th>
+                            <th class="text-center">Category</th>
+                            <th>Other Details</th>
+                            <th class="text-center">Status</th>
+                            <th>Cancellation Reason</th>
+                            <th>Created</th>
+                            <th>Valid Until</th>
+                            <th class="text-center">Reports</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.PatientInstructions != null && Model.PatientInstructions.Any())
+                        {
+                            foreach (var instruction in Model.PatientInstructions)
+                            {
+                                <tr data-status="@instruction.Status" data-category="@instruction.Category">
+                                    <td>@instruction.InstructionText</td>
+
+                                    <!-- Category -->
+                                    <td class="text-center">
+                                        @switch (instruction.Category)
+                                        {
+                                            case "General":
+                                                @:<span class="badge bg-secondary">General</span>
+                                                break;
+                                            case "Medication":
+                                                @:<span class="badge bg-primary">Medication</span>
+                                                break;
+                                            case "Exercise":
+                                                @:<span class="badge bg-success">Exercise</span>
+                                                break;
+                                            case "Diet":
+                                                @:<span class="badge bg-warning text-dark">Diet</span>
+                                                break;
+                                            case "PostSurgery":
+                                                @:<span class="badge bg-info text-dark">Post-Surgery</span>
+                                                break;
+                                            case "Follow-up":
+                                                @:<span class="badge bg-dark">Follow-up</span>
+                                                break;
+                                            case "Other":
+                                                @:<span class="badge bg-danger" title="@instruction.OtherDetails">Other</span>
+                                                break;
+                                            default:
+                                                @:<span class="badge bg-light text-dark">@instruction.Category</span>
+                                                break;
+                                        }
+                                    </td>
+
+                                    <!-- Other Details -->
+                                    <td>@(instruction.Category == "Other" ? instruction.OtherDetails : "-")</td>
+
+                                    <!-- Status -->
+                                    <td class="text-center">
+                                        @switch (instruction.Status)
+                                        {
+                                            case "Active":
+                                                @:<span class="badge bg-info text-dark">Active</span>
+                                                break;
+                                            case "Expired":
+                                                @:<span class="badge bg-warning text-dark">Expired</span>
+                                                break;
+                                            case "Completed":
+                                                @:<span class="badge bg-success">Completed</span>
+                                                break;
+                                            case "Cancelled":
+                                                @:<span class="badge bg-danger" title="@instruction.CancellationReason">Cancelled</span>
+                                                break;
+                                            case "Draft":
+                                                @:<span class="badge bg-primary">Draft</span>
+                                                break;
+                                            default:
+                                                @:<span class="badge bg-secondary">@instruction.Status</span>
+                                                break;
+                                        }
+                                    </td>
+
+                                    <!-- Cancellation Reason -->
+                                    <td>@(instruction.Status == "Cancelled" ? instruction.CancellationReason : "-")</td>
+
+                                    <td>@instruction.CreatedAt.ToString("dd-MM-yyyy")</td>
+                                    <td>@instruction.ValidUntil?.ToString("dd-MM-yyyy")</td>
+
+                                    <!-- Reports -->
+                                    <td class="text-center">
+                                        <a asp-action="DownloadPdf" asp-controller="PatientInstruction" asp-route-id="@instruction.Id"
+                                           class="btn btn-outline-danger btn-sm shadow-sm">
+                                            <i class="bi bi-file-earmark-pdf"></i>
+                                        </a>
+                                    </td>
+
+                                    <!-- Actions -->
+                                    <td class="text-center">
+                                        <div class="d-flex justify-content-center gap-2">
+                                            <a asp-action="Edit" asp-controller="PatientInstruction" asp-route-id="@instruction.Id"
+                                               class="btn btn-outline-primary btn-sm">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+                                            <a asp-action="Delete" asp-controller="PatientInstruction" asp-route-id="@instruction.Id"
+                                               class="btn btn-outline-danger btn-sm">
+                                                <i class="bi bi-trash3"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="9" class="text-center text-muted py-4">
+                                    <i class="bi bi-info-circle me-2"></i> No instructions available for this patient.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function filterInstructions() {
+            var status = document.getElementById("statusFilter").value.toLowerCase();
+            var category = document.getElementById("categoryFilter").value.toLowerCase();
+            var rows = document.querySelectorAll("#instructionTable tbody tr");
+
+            rows.forEach(function (row) {
+                var rowStatus = row.getAttribute("data-status")?.toLowerCase() || "";
+                var rowCategory = row.getAttribute("data-category")?.toLowerCase() || "";
+
+                var show = (status === "" || rowStatus === status) &&
+                           (category === "" || rowCategory === category);
+
+                row.style.display = show ? "" : "none";
+            });
+        }
+
+        document.getElementById("statusFilter").addEventListener("change", filterInstructions);
+        document.getElementById("categoryFilter").addEventListener("change", filterInstructions);
+    </script>
+}
+

@@ -1,0 +1,24 @@
+﻿@model WebApplicationMVC.Models.Kananelo.MedicineSchedule;
+@{
+    ViewData["Title"] = "View Patient Prescription";
+
+}
+
+<div class="printPrescription">
+    <div class="prescriptionimg">
+        <img src="~/Imagine/logo.jpg" />
+    </div>
+    <br />
+    <h1>Prescription</h1>
+    <p><strong>Date: </strong>@DateTime.Now.ToString("dd MMM yyyy HH:mm")</p>
+    <p><strong>Patient: </strong>@Model.Patient.FirstName @Model.Patient.LastName</p>
+    <p><strong>Prescribed by: </strong>@ViewBag.RoleName  @Model.ApplicationUser.LastName</p>
+    <br />
+    <h4><strong>Medications</strong></h4>
+    <p>@Model.PrescriptionItem.Prescription</p>
+    <h4><strong>Instructions</strong></h4>
+    <p>@Model.PatientInstruction.InstructionText</p>
+</div>
+
+<br />
+<button onclick="window.print()" class="btn btn-success btn-print">Print</button>

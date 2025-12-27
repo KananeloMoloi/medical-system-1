@@ -1,0 +1,136 @@
+﻿@model WebApplicationMVC.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Login";
+    Layout = "~/Views/Shared/_LayoutAuth.cshtml";
+}
+
+<div class="row overflow-hidden mx-auto" style="max-width: 900px;">
+    <!-- Left: Login Section -->
+    <div class="col-md-6 py-5 px-4 bg-white d-flex flex-column justify-content-center">
+        <div class="text-center mb-4">
+            <div class="mb-3">
+                <i class="bi bi-shield-lock-fill" style="font-size: 3rem; color: #495057;"></i>
+            </div>
+            <h3 class="mb-2 fw-bold" style="color: #2c3e50;">Welcome Back</h3>
+            <p class="text-muted small mb-0">Sign in to access your Nova Care account</p>
+        </div>
+
+        <!-- Messages Section -->
+            @if (ViewBag.Message != null)
+            {
+                <div class="alert alert-info alert-dismissible fade show mb-3 small text-center" role="alert">
+                    @ViewBag.Message
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger alert-dismissible fade show small text-center" role="alert">
+                    <strong>Please fix the errors below and try again:</strong>
+                    <ul class="mb-0 mt-2">
+                        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                        {
+                            <li>@error.ErrorMessage</li>
+                        }
+                    </ul>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+        <form asp-action="Login" method="post" novalidate>
+            <input type="hidden" name="ReturnUrl" value="@ViewData["ReturnUrl"]" />
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label fw-semibold" style="color: #495057;">
+                    <i class="bi bi-envelope me-1"></i> Email Address
+                </label>
+                <input asp-for="Email" class="form-control form-control-lg" placeholder="Enter your email address" autocomplete="username" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label fw-semibold" style="color: #495057;">
+                    <i class="bi bi-key me-1"></i> Password
+                </label>
+                <input asp-for="Password" class="form-control form-control-lg" type="password" placeholder="Enter your password" autocomplete="current-password" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="form-check">
+                    <input asp-for="RememberMe" class="form-check-input" />
+                    <label asp-for="RememberMe" class="form-check-label small"></label>
+                </div>
+                <a asp-action="ForgotPassword" class="text-decoration-none small" style="color: #0d6efd;">Forgot Password?</a>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 fw-semibold py-3 mb-3" style="font-size: 1.1rem; background: #0d6efd; border-color: #0d6efd;">
+                <i class="bi bi-box-arrow-in-right me-2"></i> Sign In
+            </button>
+            <div class="text-center">
+                <p class="text-muted small mb-2">Don't have an account?</p>
+                <a asp-action="Register" class="btn btn-outline-secondary w-100" style="border-color: #6c757d; color: #495057;">
+                    <i class="bi bi-person-plus me-2"></i> Create Account
+                </a>
+            </div>
+            <hr class="my-4" />
+            <p class="text-center mb-3">
+                <a asp-action="ResendEmailConfirmation" class="text-muted text-decoration-none small">
+                    <i class="bi bi-envelope-check me-1"></i> Resend email confirmation
+                </a>
+            </p>
+            <div class="text-center">
+                <a asp-controller="LandingPage" asp-action="LandingIndex" class="btn btn-outline-secondary btn-sm w-100">
+                    <i class="bi bi-house-door me-2"></i> Back to Home
+                </a>
+            </div>
+        </form>
+    </div>
+    <!-- Right: Info/Branding Section -->
+    <div class="col-md-6 py-5 px-4 d-flex flex-column justify-content-center" style="background: linear-gradient(135deg, #495057 0%, #343a40 100%); color: white;">
+        <div class="text-center mb-4">
+            <i class="bi bi-hospital-fill" style="font-size: 5rem; opacity: 0.9;"></i>
+        </div>
+        <h4 class="text-center fw-bold mb-3">Nova Care Hospital Management</h4>
+        <p class="text-center mb-4" style="opacity: 0.95;">
+            Streamline your hospital operations with our comprehensive management system
+        </p>
+
+        <div class="features-list">
+            <div class="d-flex align-items-start mb-3">
+                <i class="bi bi-check-circle-fill me-3" style="font-size: 1.5rem;"></i>
+                <div>
+                    <h6 class="fw-bold mb-1">Patient Management</h6>
+                    <p class="small mb-0" style="opacity: 0.9;">Complete patient records and tracking system</p>
+                </div>
+            </div>
+            <div class="d-flex align-items-start mb-3">
+                <i class="bi bi-check-circle-fill me-3" style="font-size: 1.5rem;"></i>
+                <div>
+                    <h6 class="fw-bold mb-1">Medication Tracking</h6>
+                    <p class="small mb-0" style="opacity: 0.9;">Prescription and medication administration</p>
+                </div>
+            </div>
+            <div class="d-flex align-items-start mb-3">
+                <i class="bi bi-check-circle-fill me-3" style="font-size: 1.5rem;"></i>
+                <div>
+                    <h6 class="fw-bold mb-1">Inventory Control</h6>
+                    <p class="small mb-0" style="opacity: 0.9;">Manage stock and supplies efficiently</p>
+                </div>
+            </div>
+            <div class="d-flex align-items-start mb-3">
+                <i class="bi bi-check-circle-fill me-3" style="font-size: 1.5rem;"></i>
+                <div>
+                    <h6 class="fw-bold mb-1">Staff Coordination</h6>
+                    <p class="small mb-0" style="opacity: 0.9;">Role-based access for all medical staff</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <p class="small mb-2" style="opacity: 0.8;">Need assistance?</p>
+            <a href="mailto:byteforge398@gmail.com" class="btn btn-light btn-sm">
+                <i class="bi bi-envelope me-2"></i>Contact Support
+            </a>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

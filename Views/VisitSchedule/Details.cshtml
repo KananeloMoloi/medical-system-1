@@ -1,0 +1,242 @@
+﻿@model WebApplicationMVC.ViewModels.PatientView
+@{
+    ViewData["Title"] = "Visit Schedule Details";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<div class="container mt-5">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["DeleteMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @TempData["DeleteMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    <!--Back Button-->
+    <div class="row mb-3">
+        <div class="col">
+            <a asp-action="Index" asp-controller="VisitSchedule" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-left"></i> Back to Patient List
+            </a>
+        </div>
+    </div>
+    <div class="row">
+
+        <!-- Patient Information Card -->
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6 col-md-8 col-sm-10">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center p-3 border-bottom rounded-top" style="background-color: #f8f9fa;">
+                                <i class="fas fa-user-circle fa-3x text-primary me-3"></i>
+                                <div>
+                                    <h4 class="mb-1 fw-semibold">@Model.Patient.FirstName @Model.Patient.LastName</h4>
+                                    <small class="text-muted">Patient Profile</small>
+                                </div>
+                            </div>
+
+                           
+
+                            <div class="row">
+                                <div class="col-12 mb-2">
+                                    <strong>Date of Birth:</strong> @Model.Patient.DateOfBirth.ToShortDateString()
+                                </div>
+                                <div class="col-12 mb-2">
+                                    <strong>Gender:</strong> @Model.Patient.Gender
+                                </div>
+                                <div class="col-12 mb-2">
+                                    <strong>Contact:</strong> @Model.Patient.ContactNumber
+                                </div>
+                                <div class="col-12 mb-2">
+                                    <strong>Email:</strong> @Model.Patient.Email
+                                </div>
+
+                            </div>
+
+                            <a asp-action="Details" asp-controller="PatientFolder" asp-route-id="@Model.Patient.Id"
+                               class="btn btn-outline-dark w-100 mt-3">
+                                <i class="fas fa-folder-open me-1"></i> View Patient Folder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <div class="card shadow-sm border-0">
+                <!-- Header -->
+                <div class="card-header text-white d-flex justify-content-between align-items-center flex-wrap gap-2"
+                     style="background-color: #8B1538; padding: 1rem 1.5rem;">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-table me-2"></i> Visit Schedule Table
+                    </h5>
+
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a href="@Url.Action("Calendar", "VisitSchedule", new { id = Model.Patient.Id })"
+                           class="btn btn-outline-light d-flex align-items-center">
+                            <i class="fas fa-calendar-alt me-2"></i> Calendar
+                        </a>
+                        <a href="@Url.Action("Create", "VisitSchedule", new { id = Model.Patient.Id })"
+                           class="btn btn-outline-light d-flex align-items-center">
+                            <i class="fas fa-plus me-2"></i> Add Schedule
+                        </a>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <!-- Filters Row -->
+                    <div class="row mb-4 g-3 align-items-center">
+                        <div class="col-md-6 col-lg-4 d-flex align-items-center">
+                            <label for="statusFilter" class="me-2 fw-semibold">
+                                <i class="bi bi-funnel"></i> Status:
+                            </label>
+                            <select id="statusFilter" class="form-select form-select-sm w-auto">
+                                <option value="">All</option>
+                                <option value="Confirmed" class="text-primary">Confirmed</option>
+                                <option value="Scheduled" class="text-info">Scheduled</option>
+                                <option value="Completed" class="text-success">Completed</option>
+                                <option value="Cancelled" class="text-danger">Cancelled</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 col-lg-4 d-flex align-items-center">
+                            <label for="typeFilter" class="me-2 fw-semibold">
+                                <i class="bi bi-calendar-event"></i> Schedule Type:
+                            </label>
+                            <select id="typeFilter" class="form-select form-select-sm w-auto">
+                                <option value="">All</option>
+                                <option value="Follow-up">Follow-up</option>
+                                <option value="Emergency">Emergency</option>
+                                <option value="Therapeutic">Therapeutic</option>
+                                <option value="Consultation">Consultation</option>
+                                <option value="Surgery">Surgery</option>
+                                <option value="Check-up">Check-up</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Table -->
+                    <div class="table-responsive">
+                        <table id="appointmentsTable" class="table table-striped align-middle table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Scheduled Type</th>
+                                    <th>Schedule Date</th>
+                                    <th>Reason</th>
+                                    <th>Duration</th>
+                                    <th>Status</th>
+                                    <th>Reports</th>
+                                    <th class="text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.VisitSchedules != null && Model.VisitSchedules.Any())
+                                {
+                                    foreach (var visit in Model.VisitSchedules)
+                                    {
+                                        <tr data-status="@visit.status" data-type="@visit.ScheduleType">
+                                            <td>@visit.Id</td>
+                                            <td>@visit.ScheduleType</td>
+                                            <td>@visit.ScheduledDate.ToShortDateString()</td>
+                                            <td>@visit?.Reason</td>
+                                            <td>@visit.Duration</td>
+                                            <td>
+                                                @switch (visit.status)
+                                                {
+                                                    case "Confirmed":
+                                                        @:<span class="badge bg-primary">Confirmed</span>
+                                                        break;
+                                                    case "Scheduled":
+                                                        @:<span class="badge bg-info text-dark">Scheduled</span>
+                                                        break;
+                                                    case "Completed":
+                                                        @:<span class="badge bg-success">Completed</span>
+                                                        break;
+                                                    case "Cancelled":
+                                                        @:<span class="badge bg-danger" title="@visit.CancellationReason">Cancelled</span>
+                                                        break;
+                                                    default:
+                                                        @:<span class="badge bg-secondary">@visit.status</span>
+                                                        break;
+                                                }
+                                            </td>
+                                            <td>
+                                                <a asp-action="DownloadPdf" asp-controller="VisitSchedule" asp-route-id="@visit.Id" class="btn btn-outline-danger btn-sm">
+                                                    <i class="fas fa-file-pdf me-1"></i> PDF
+                                                </a>
+                                            </td>
+                                            <td class="text-center">
+                                                <a asp-action="Edit" asp-controller="VisitSchedule" asp-route-id="@visit.Id" class="btn btn-outline-primary btn-sm me-1">
+                                                    <i class="fas fa-edit me-1"></i> Edit
+                                                </a>
+                                                <a asp-action="Delete" asp-controller="VisitSchedule" asp-route-id="@visit.Id" class="btn btn-outline-danger btn-sm">
+                                                    <i class="fas fa-trash-alt me-1"></i> Delete
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="8" class="text-center text-muted">No visits found for this patient.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+@section Scripts {
+            <script>
+                document.addEventListener("DOMContentLoaded", function () {
+                    const statusFilter = document.getElementById("statusFilter");
+                    const typeFilter = document.getElementById("typeFilter");
+                    const rows = document.querySelectorAll("#appointmentsTable tbody tr");
+
+                    function applyFilters() {
+                        const selectedStatus = statusFilter.value.trim().toLowerCase();
+                        const selectedType = typeFilter.value.trim().toLowerCase();
+                        let visibleCount = 0;
+
+                        rows.forEach(row => {
+                            const rowStatus = (row.getAttribute("data-status") || "").trim().toLowerCase();
+                            const rowType = (row.getAttribute("data-type") || "").trim().toLowerCase();
+
+                            const statusMatch = selectedStatus === "" || rowStatus === selectedStatus;
+                            const typeMatch = selectedType === "" || rowType === selectedType;
+
+                            if (statusMatch && typeMatch) {
+                                row.style.display = "";
+                                visibleCount++;
+                            } else {
+                                row.style.display = "none";
+                            }
+                        });
+                    }
+
+                    statusFilter.addEventListener("change", applyFilters);
+                    typeFilter.addEventListener("change", applyFilters);
+                });
+            </script>
+}
+
+

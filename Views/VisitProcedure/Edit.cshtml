@@ -1,0 +1,147 @@
+﻿@model WebApplicationMVC.Models.VisitProcedure
+@{
+    ViewData["Title"] = "Edit Procedure";
+}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="card shadow-lg border-0 rounded-4">
+
+                <!-- Header -->
+                <div class="card-header text-white text-center rounded-top-4"
+                     style="background-color: #8B1538; padding: 1.25rem;">
+                    <h4 class="mb-0">
+                        <i class="bi bi-pen me-2"></i> Edit Procedure
+                    </h4>
+                </div>
+
+                <div class="card-body p-4">
+                    <form asp-action="Edit" method="post" id="procedureForm">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="VisitId" />
+
+                        <!-- Procedure -->
+                        <div class="mb-3">
+                            <label asp-for="ProceduralName" class="form-label fw-semibold">
+                                 Procedure
+                            </label>
+                            <select asp-for="ProceduralName" class="form-select" id="procedureSelect">
+                                <option value="">-- Select Procedure --</option>
+                                <option value="IV Drip Change">IV Drip Change</option>
+                                <option value="Catheter Insertion">Catheter Insertion</option>
+                                <option value="Wound Dressing">Wound Dressing</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <span asp-validation-for="ProceduralName" class="text-danger"></span>
+                        </div>
+
+                        <!-- Custom Procedure -->
+                        <div class="mb-3" id="customProcedureGroup" style="display:none;">
+                            <label asp-for="CustomProcedureName" class="form-label fw-semibold">
+                                 Custom Procedure Name
+                            </label>
+                            <input asp-for="CustomProcedureName" class="form-control" placeholder="Enter custom procedure name..." />
+                            <span asp-validation-for="CustomProcedureName" class="text-danger"></span>
+                        </div>
+
+                        <!-- Details -->
+                        <div class="mb-3">
+                            <label asp-for="Details" class="form-label fw-semibold">
+                                 Details
+                            </label>
+                            <textarea asp-for="Details" class="form-control" rows="3" placeholder="Enter procedure details..."></textarea>
+                            <span asp-validation-for="Details" class="text-danger"></span>
+                        </div>
+
+                        <!-- Time Performed -->
+                        <div class="mb-4">
+                            <label asp-for="TimePerformed" class="form-label fw-semibold">
+                                Time Performed
+                            </label>
+                            <input asp-for="TimePerformed" type="datetime-local" class="form-control"
+                                   value="@(Model.TimePerformed.HasValue? Model.TimePerformed.Value.ToString("yyyy-MM-ddTHH:mm") : "")" />
+                            <span asp-validation-for="TimePerformed" class="text-danger"></span>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-flex justify-content-end gap-3 mt-4">
+                            <a asp-action="Index" asp-controller="VisitProcedure" 
+                               class="btn btn-outline-secondary shadow-sm px-4 d-flex align-items-center">
+                                <i class="fa-solid fa-arrow-left me-2"></i> Cancel
+                            </a>
+                            <button type="button" id="saveProcedureBtn"
+                                    class="btn btn-success text-white shadow-sm px-4 d-flex align-items-center"
+                                    >
+                                <i class="fa-solid fa-floppy-disk me-2"></i> Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content rounded-4 shadow-lg">
+            <div class="modal-header text-white rounded-top-4" style="background-color: #8B1538;">
+                <h5 class="modal-title" id="confirmModalLabel">
+                    <i class="fa-solid fa-circle-question me-2"></i> Confirm Save
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center py-4">
+                <p class="mb-0">Are you sure you want to save changes to this procedure?</p>
+            </div>
+            <div class="modal-footer d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    <i class="fa-solid fa-rotate-left me-1"></i> Back
+                </button>
+                <button type="button" class="btn btn-success text-white" id="confirmSaveBtn" >
+                    <i class="fa-solid fa-check me-1"></i> Save
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Toggle custom procedure input
+    document.addEventListener("DOMContentLoaded", function () {
+        const procedureSelect = document.getElementById("procedureSelect");
+        const customGroup = document.getElementById("customProcedureGroup");
+
+        function toggleCustomInput() {
+            customGroup.style.display = procedureSelect.value === "Other" ? "block" : "none";
+        }
+
+        procedureSelect.addEventListener("change", toggleCustomInput);
+        toggleCustomInput();
+    });
+
+    // Modal save confirmation
+    const saveBtn = document.getElementById('saveProcedureBtn');
+    const confirmModal = new bootstrap.Modal(document.getElementById('confirmModal'));
+    const confirmSaveBtn = document.getElementById('confirmSaveBtn');
+    const procedureForm = document.getElementById('procedureForm');
+
+    saveBtn.addEventListener('click', () => {
+        confirmModal.show();
+    });
+
+    confirmSaveBtn.addEventListener('click', () => {
+        procedureForm.submit();
+    });
+</script>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

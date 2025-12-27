@@ -1,0 +1,40 @@
+﻿@model WebApplicationMVC.Models.Kananelo.AdministerMedication
+@{
+	ViewData["Title"] = "Add Prescriptions";
+	// var ListPatients = ViewBag.Patient as List<SelectListItem>;
+}
+<h1>Add Prescriptions</h1>
+<br />
+<form class="form-box" asp-action="AdMinisterMeds" method="post">
+	<div class="form-group col-md-6">
+		<label asp-for="EmployeeID">Employee</label>
+		<select asp-for="EmployeeID" class="form-control mb-2" disabled>
+			<option value="@ViewBag.EmployeeID">@ViewBag.Employee</option>
+		</select>
+		<input type="hidden" name="EmployeeID" value="@ViewBag.EmployeeID" />
+	</div>
+
+	<div class="form-group col-md-6">
+		<label asp-for="PatientId">Patient</label>
+		<select asp-for="PatientId" asp-items="ViewBag.Patient" class="form-control mb-2">
+			<option value="">--Select Patient--</option>
+			<span asp-validation-for="PatientId" class="text-danger"></span>
+		</select>
+	</div>
+	<div class="form-group col-md-6">
+		<label asp-for="MedicationId">Medications</label>
+		<select asp-for="MedicationId" asp-items="@(new SelectList(ViewBag.Medications, "Id", "Name"))" class="form-control mb-2">
+			<option value="">--Select Medication--</option>
+		</select>
+	</div>
+	<div class="form-group col-md-6">
+		<label asp-for="Date">Assigned date</label>
+		<input type="date" asp-for="Date" class="form-control" />
+		<span asp-validation-for="Date" class="text-danger"></span>
+	</div>
+	<br />
+
+	<button type="submit" class="btn btn-outline-success">AdMinster Med</button>
+</form>
+<br />
+<a asp-action="AdministerIndex" class="btn btn-danger">Close</a>

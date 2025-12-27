@@ -1,0 +1,193 @@
+﻿@using WebApplicationMVC
+@using WebApplicationMVC.Models
+@using WebApplicationMVC.ViewModels
+@using WebApplicationMVC.ViewModels.Users
+@model PagedResult<UserListItemViewModel>
+@{
+    ViewData["Title"] = "Users";
+    var filter = (UserListFilterViewModel)ViewBag.Filter;
+    bool isAdmin = User?.IsInRole("Admin") ?? false;
+    bool isManager = User?.IsInRole("Manager") ?? false;
+    bool isStaff = isAdmin || isManager;           // Admin OR Manager
+    bool canCreateUser = isAdmin;                  // Create = Admin
+    bool canEditUser = isAdmin && isManager;       // Edit = Admin AND Manager
+    bool canManageRoles = isStaff;                 // ManageRoles = Admin OR Manager
+    bool canDeleteUser = isAdmin;                  // Delete = Admin
+    bool canViewDetails = isStaff;                 // Details = Admin OR Manager
+    bool showActionsCol = canViewDetails || canEditUser || canManageRoles || canDeleteUser;
+
+}
+<div class="container mt-1">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 pb-2 border-bottom">
+        <div>
+            <h1 class="h3 mb-1 fw-bold text-primary">Users Administration</h1>
+            <p class="text-muted mb-0">Search, filter, and manage application users.</p>
+        </div>
+        @* Create (Admin only) *@
+        @if (canCreateUser)
+        {
+            <div>
+                <a asp-action="Create" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i> Add New User
+                </a>
+            </div>
+        }
+    </div>
+    @if (TempData["Success"] is string sMsg)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@sMsg
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Error"] is string eMsg)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@eMsg
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    <!-- Filter Bar -->
+    <form method="get" class="row g-2 align-items-end mb-3">
+        <div class="col-md-4">
+            <label class="form-label">Search</label>
+            <input name="Search" value="@filter.Search" class="form-control"
+                   placeholder="Search name, email, phone, username" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Status</label>
+            <select name="IsActive" class="form-select">
+                <option value="">All Status</option>
+                <option value="true" selected="@(filter.IsActive == true)">Active</option>
+                <option value="false" selected="@(filter.IsActive == false)">Inactive</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Email</label>
+            <select name="EmailConfirmed" class="form-select">
+                <option value="">All Emails</option>
+                <option value="true" selected="@(filter.EmailConfirmed == true)">Confirmed</option>
+                <option value="false" selected="@(filter.EmailConfirmed == false)">Unconfirmed</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Page Size</label>
+            <select name="PageSize" class="form-select">
+                @foreach (var size in new[] { 5, 10, 20, 50 })
+                {
+                    <option value="@size" selected="@(filter.PageSize == size)">@size / page</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2 d-grid d-sm-flex gap-2">
+            <button class="btn btn-primary" type="submit">
+                <i class="bi bi-funnel me-1"></i> Apply
+            </button>
+            <!-- Clear = go to Index without query string -->
+            <a asp-action="Index" class="btn btn-info">
+                <i class="bi bi-x-circle me-1"></i> Clear
+            </a>
+        </div>
+    </form>
+    <div class="card shadow border-0 rounded">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                            <th>Email Status</th>
+                            <th>Created</th>
+                            @if (showActionsCol)
+                            {
+                                <th class="text-end">Actions</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Items.Any())
+                        {
+                            <tr>
+                                <td colspan="@(showActionsCol ? 7 : 6)" class="text-center text-muted py-4">No users found.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var u in Model.Items)
+                            {
+                                <tr>
+                                    <td>@($"{u.FirstName} {u.LastName}".Trim())</td>
+                                    <td>@u.Email</td>
+                                    <td>@u.PhoneNumber</td>
+                                    <td>
+                                        @if (u.IsActive)
+                                        {
+                                            <span class="badge rounded-pill bg-success">Active</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge rounded-pill bg-danger">Inactive</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (u.EmailConfirmed)
+                                        {
+                                            <span class="badge rounded-pill bg-success">Confirmed</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge rounded-pill bg-warning text-dark">Unconfirmed</span>
+                                        }
+                                    </td>
+                                    <td>@u.CreatedOn?.ToString("yyyy-MM-dd")</td>
+                                    @if (showActionsCol)
+                                    {
+                                        <td class="text-end">
+                                            @* Details: Admin OR Manager *@
+                                            @if (canViewDetails)
+                                            {
+                                                <a asp-action="Details" asp-route-id="@u.Id"
+                                                   class="btn btn-sm btn-outline-info me-1">
+                                                    <i class="bi bi-card-list me-1"></i> Details
+                                                </a>
+                                            }
+                                            @* Edit: Admin AND Manager *@
+                                            @if (canEditUser)
+                                            {
+                                                <a asp-action="Edit" asp-route-id="@u.Id"
+                                                   class="btn btn-sm btn-outline-primary me-1">
+                                                    <i class="bi bi-pencil-square me-1"></i> Edit
+                                                </a>
+                                            }
+                                            @* Manage Roles: Admin OR Manager *@
+                                            @if (canManageRoles)
+                                            {
+                                                <a asp-action="ManageRoles" asp-route-id="@u.Id"
+                                                   class="btn btn-sm btn-outline-dark me-1">
+                                                    <i class="bi bi-shield-check me-1"></i> Manage Roles
+                                                </a>
+                                            }
+                                            @* Delete: Admin only *@
+                                            @if (canDeleteUser)
+                                            {
+                                                <a asp-action="Delete" asp-route-id="@u.Id"
+                                                   class="btn btn-sm btn-outline-danger">
+                                                    <i class="bi bi-trash me-1"></i> Delete
+                                                </a>
+                                            }
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <partial name="~/Views/Shared/_Pager.cshtml"
+             model="new PagedResult<object> { Items = Array.Empty<object>(), TotalCount = Model.TotalCount, PageNumber = Model.PageNumber, PageSize = Model.PageSize }" />
+</div>

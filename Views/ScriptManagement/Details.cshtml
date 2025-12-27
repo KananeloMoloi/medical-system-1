@@ -1,0 +1,198 @@
+@model WebApplicationMVC.Models.Prescription
+
+@{
+    ViewData["Title"] = "Prescription Details";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">Prescription Details</h2>
+        <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Prescription Information</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <dl class="row">
+                        <dt class="col-sm-4">Prescription ID:</dt>
+                        <dd class="col-sm-8">@Model.Id</dd>
+
+                        <dt class="col-sm-4">Patient:</dt>
+                        <dd class="col-sm-8">
+                            <strong>@Model.Patient.FullName</strong>
+                            <br />
+                            <small class="text-muted">@Model.Patient.Email</small>
+                        </dd>
+
+                        <dt class="col-sm-4">Doctor:</dt>
+                        <dd class="col-sm-8">
+                            <strong>@Model.Doctor.FullName</strong>
+                            @if (!string.IsNullOrEmpty(Model.Doctor.Specialty))
+                            {
+                                <br />
+                                <small class="text-muted">@Model.Doctor.Specialty</small>
+                            }
+                        </dd>
+                    </dl>
+                </div>
+                <div class="col-md-6">
+                    <dl class="row">
+                        <dt class="col-sm-4">Status:</dt>
+                        <dd class="col-sm-8">
+                            @switch (Model.Status)
+                            {
+                                case PrescriptionStatus.Pending:
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                    break;
+                                case PrescriptionStatus.Processed:
+                                    <span class="badge bg-success">Processed</span>
+                                    break;
+                                case PrescriptionStatus.Cancelled:
+                                    <span class="badge bg-danger">Cancelled</span>
+                                    break;
+                                default:
+                                    <span class="badge bg-secondary">@Model.Status</span>
+                                    break;
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4">Issued Date:</dt>
+                        <dd class="col-sm-8">@Model.IssuedDate.ToString("MMMM dd, yyyy hh:mm tt")</dd>
+
+                        @if (Model.UpdatedDate.HasValue)
+                        {
+                            <dt class="col-sm-4">Updated Date:</dt>
+                            <dd class="col-sm-8">@Model.UpdatedDate.Value.ToString("MMMM dd, yyyy hh:mm tt")</dd>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.CancellationReason))
+                        {
+                            <dt class="col-sm-4">Cancellation Reason:</dt>
+                            <dd class="col-sm-8">
+                                <span class="text-danger">@Model.CancellationReason</span>
+                            </dd>
+                        }
+                    </dl>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.Notes))
+            {
+                <hr />
+                <div class="row">
+                    <div class="col-12">
+                        <dt>Notes:</dt>
+                        <dd class="mt-2">
+                            <div class="alert alert-info">@Model.Notes</div>
+                        </dd>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-secondary text-white">
+            <h5 class="mb-0">Prescription Items</h5>
+        </div>
+        <div class="card-body">
+            @if (Model.Items.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Item Type</th>
+                                <th>Item Name</th>
+                                <th>Description</th>
+                                <th>Frequency</th>
+                                <th>Duration</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                int itemNumber = 1;
+                            }
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td>@itemNumber</td>
+                                    @if (item.WardMedication != null)
+                                    {
+                                        <td><span class="badge bg-primary">Medication</span></td>
+                                        <td><strong>@item.WardMedication.Medication.Name</strong></td>
+                                        <td>@item.WardMedication.Medication.Description</td>
+                                    }
+                                    else if (item.WardConsumable != null)
+                                    {
+                                        <td><span class="badge bg-info">Consumable</span></td>
+                                        <td><strong>@item.WardConsumable.Consumable.Name</strong></td>
+                                        <td>@item.WardConsumable.Consumable.Description</td>
+                                    }
+                                    else
+                                    {
+                                        <td><span class="badge bg-secondary">Unknown</span></td>
+                                        <td>N/A</td>
+                                        <td>N/A</td>
+                                    }
+                                    <td>@item.Frequency</td>
+                                    <td>@item.Duration</td>
+                                </tr>
+                                itemNumber++;
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-warning">No items in this prescription.</div>
+            }
+        </div>
+    </div>
+
+    @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+    {
+        @if (Model.Status == PrescriptionStatus.Pending)
+        {
+            <div class="mt-4 d-flex gap-2">
+                <a asp-action="Approve" asp-route-id="@Model.Id" class="btn btn-success btn-lg">
+                    <i class="bi bi-check-circle"></i> Approve Prescription
+                </a>
+                <button type="button" class="btn btn-danger btn-lg" data-bs-toggle="modal" data-bs-target="#rejectModal">
+                    <i class="bi bi-x-circle"></i> Reject Prescription
+                </button>
+            </div>
+
+            <!-- Reject Modal -->
+            <div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <form method="post" asp-action="Reject" asp-route-id="@Model.Id">
+                            @Html.AntiForgeryToken()
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="rejectModalLabel">Reject Prescription</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="mb-3">
+                                    <label for="reason" class="form-label">Reason for Rejection <span class="text-danger">*</span></label>
+                                    <textarea class="form-control" id="reason" name="reason" rows="4" required placeholder="Please provide a detailed reason for rejecting this prescription..."></textarea>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn btn-danger">Confirm Rejection</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>

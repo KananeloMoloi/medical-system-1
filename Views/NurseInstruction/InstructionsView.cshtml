@@ -1,0 +1,118 @@
+﻿@model WebApplicationMVC.ViewModels.NurseInstructionView
+@{
+    ViewData["Title"] = "Nurse Instruction Summary";
+}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<div class="container py-5">
+
+    <!-- Back Button -->
+    <div class="mb-4">
+        <a asp-action="Index" asp-controller="NurseInstruction" class="btn btn-outline-primary">
+            <i class="fas fa-arrow-left me-1"></i> Back to Patient List
+        </a>
+    </div>
+    <!-- Header -->
+    <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-header text-white text-center rounded-top-4"
+             style="background-color: #8B1538; padding: 1rem 1.5rem;">
+            <h4 class="mb-0">
+                <i class="fas fa-user-nurse me-2"></i> Instructions for
+                <span class="fw-semibold">@Model.Patient.FirstName @Model.Patient.LastName</span>
+            </h4>
+        </div>
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Visit Date</th>
+                    <th>Visit Type</th>
+                    <th>Doctor</th>
+                    <th>Instruction</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Valid Until</th>
+                    <th>Other Details</th>
+                    <th>Cancellation Reason</th>
+                    <th>Completed At</th>
+                    <th>Mark Completed</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var i in Model.Instructions)
+                {
+                    <tr>
+                        <td>@i.Id</td>
+                        <td>@i.Visit.VisitDate.ToShortDateString()</td>
+                        <td>@i.Visit.VisitType</td>
+                        <td>@i.Visit.Doctor.FullName</td>
+                        <td>@i.InstructionText</td>
+                        <td>
+                            @switch (i.Category)
+                            {
+                                case "General":
+                                    @:<span class="badge bg-secondary">General</span>
+                                    break;
+                                case "Medication":
+                                    @:<span class="badge bg-primary">Medication</span>
+                                    break;
+                                case "Exercise":
+                                    @:<span class="badge bg-success">Exercise</span>
+                                    break;
+                                case "Diet":
+                                    @:<span class="badge bg-warning text-dark">Diet</span>
+                                    break;
+                                case "PostSurgery":
+                                    @:<span class="badge bg-info text-dark">Post-Surgery</span>
+                                    break;
+                                case "Follow-up":
+                                    @:<span class="badge bg-dark">Follow-up</span>
+                                    break;
+                                default:
+                                    @:<span class="badge bg-light text-dark">@i.Category</span>
+                                    break;
+                            }
+                        </td>
+                        <td>
+                            <span class="badge bg-@(
+                                  i.Status == "Active" ? "info text-dark" :
+                                  i.Status == "Completed" ? "success" :
+                                  i.Status == "Cancelled" ? "danger" :
+                                  i.Status == "Expired" ? "warning" :
+                                  i.Status == "Draft" ? "primary" : "secondary"
+                                                                                                )">@i.Status</span>
+                    </td>
+                    <td>@i.ValidUntil?.ToShortDateString()</td>
+                    <td>@(i.Category == "Other" ? i.OtherDetails : "—")</td>
+                    <td>@(i.Status == "Cancelled" ? i.CancellationReason : "—")</td>
+                    <td>@(i.CompletedAt?.ToString("dd MMM yyyy HH:mm") ?? "—")</td>
+                    <td>
+                        @if (i.Status == "Active")
+                            {
+                                <form asp-controller="NurseInstruction" asp-action="MarkCompleted" method="post">
+                                    <input type="hidden" name="id" value="@i.Id" />
+                                    <button type="submit" class="btn btn-sm btn-success">
+                                        <i class="fas fa-check me-1"></i> Mark Completed
+                                    </button>
+                                </form>
+                            }
+                            else if (i.Status == "Completed")
+                            {
+                                <a asp-action="DownloadPdf" asp-controller="NurseInstruction" asp-route-id="@Model.Patient.Id"
+                                   class="btn btn-sm btn-outline-secondary">
+                                    <i class="fas fa-file-pdf me-1"></i> Download PDF
+                                </a>
+                            }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    
+
+   
+   </div>
+  
+</div>

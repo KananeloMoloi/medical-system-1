@@ -1,0 +1,45 @@
+﻿@model IEnumerable<WebApplicationMVC.ViewModels.WardConsumables.WardConsumableViewModel>
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+
+<!-- Assignment Form -->
+<div class="card mb-4 p-3">
+    <form id="assignForm" class="row g-3" method="post" asp-action="Create">
+        <div class="col-md-3">
+            <label for="Wardelect" class="form-label">Select Ward</label>
+            <select id="Wardelect" name="WardId" class="form-select" required>
+                <option value="">Choose Ward</option>
+                @foreach (var ward in Model.Select(m => new { m.WardId, m.WardName }).Distinct())
+                {
+                    <option value="@ward.WardId">@ward.WardName</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label for="consumableSelect" class="form-label">Select Consumable</label>
+            <select id="consumableSelect" name="ConsumableId" class="form-select" required>
+                <option value="">Choose Consumable</option>
+                @foreach (var consumable in Model.Select(m => new { m.ConsumableId, m.ConsumableName }).Distinct())
+                {
+                    <option value="@consumable.ConsumableId">@consumable.ConsumableName</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label for="quantityInput" class="form-label">Quantity</label>
+            <input type="number" id="quantityInput" name="Quantity" class="form-control" min="1" required>
+        </div>
+        <div class="col-md-2">
+            <label for="reorderInput" class="form-label fw-semibold">Reorder Level</label>
+            <input type="number" id="reorderInput" name="ReorderLevel" class="form-control border-warning" min="0" required>
+        </div>
+
+        <div class="col-md-2">
+            <label for="dateInput" class="form-label">Assignment Date</label>
+            <input type="date" id="dateInput" name="LastUpdated" class="form-control" required value="@DateTime.Now.ToString("yyyy-MM-dd")">
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">Assign</button>
+        </div>
+    </form>
+</div>

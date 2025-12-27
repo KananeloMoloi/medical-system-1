@@ -1,0 +1,262 @@
+﻿@model WebApplicationMVC.Models.SupplierOrder
+@{
+    ViewData["Title"] = "Create Supplier Order";
+}
+
+<style>
+    /* Stock Subsystem Unified Color Scheme */
+    .page-header {
+        background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .back-btn {
+        background: white;
+        color: #2c3e50;
+        border: 2px solid white;
+        transition: all 0.3s;
+    }
+
+    .back-btn:hover {
+        background: transparent;
+        color: white;
+        border-color: white;
+    }
+
+    .form-card {
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border: none;
+    }
+
+    .add-item-btn {
+        background: linear-gradient(135deg, #0d6efd 0%, #0257d5 100%);
+        border: none;
+        padding: 0.75rem 1.5rem;
+        color: white;
+        transition: transform 0.2s;
+    }
+
+    .add-item-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(13, 110, 253, 0.3);
+        color: white;
+    }
+
+    .submit-btn {
+        background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+        border: none;
+        padding: 0.75rem 2rem;
+        transition: transform 0.2s;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+    }
+
+    .cancel-btn {
+        background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+        border: none;
+        padding: 0.75rem 2rem;
+        transition: transform 0.2s;
+        color: white;
+    }
+
+    .cancel-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(108, 117, 125, 0.3);
+        color: white;
+    }
+</style>
+
+<div class="container mt-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="fw-bold mb-2">
+                    <i class="bi bi-plus-circle-fill me-2"></i>
+                    Create Supplier Order
+                </h2>
+                <p class="mb-0 opacity-75">Place a new order with suppliers</p>
+            </div>
+            <a asp-action="Index" class="btn back-btn">
+                <i class="bi bi-arrow-left me-2"></i>
+                Back to List
+            </a>
+        </div>
+    </div>
+
+    <!-- Form Card -->
+    <div class="card form-card">
+        <div class="card-header bg-light py-3">
+            <h5 class="mb-0 fw-semibold">
+                <i class="bi bi-list-check me-2"></i>
+                Order Items
+            </h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="Create" method="post" id="orderForm">
+                <!-- Add Item Button -->
+                <div class="mb-3">
+                    <button type="button" class="btn add-item-btn" id="addItemBtn">
+                        <i class="bi bi-plus-circle me-2"></i>
+                        Add Item
+                    </button>
+                </div>
+
+                <!-- Items Table -->
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="itemsTable">
+                        <thead class="table-success">
+                            <tr class="fw-bold">
+                                <th style="width: 45%;">
+                                    <i class="bi bi-box-seam me-1"></i>
+                                    Item Type & Selection
+                                </th>
+                                <th style="width: 35%;">
+                                    <i class="bi bi-hash me-1"></i>
+                                    Quantity
+                                </th>
+                                <th class="text-center" style="width: 20%;">
+                                    <i class="bi bi-gear-fill me-1"></i>
+                                    Action
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="itemsBody">
+                            <!-- Dynamic rows will be added here -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="mt-4 d-flex justify-content-between">
+                    <a asp-action="Index" class="btn cancel-btn">
+                        <i class="bi bi-x-circle me-2"></i>
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn submit-btn">
+                        <i class="bi bi-send-fill me-2"></i>
+                        Submit Order
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let rowIndex = 0;
+
+        // Consumables and Medications data from ViewBag
+        const consumables = @Html.Raw(Json.Serialize(ViewBag.Consumables ?? new List<object>()));
+        const medications = @Html.Raw(Json.Serialize(ViewBag.Medications ?? new List<object>()));
+
+        function addItemRow() {
+            const tbody = document.getElementById('itemsBody');
+            const row = document.createElement('tr');
+
+            row.innerHTML = `
+                <td>
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <select class="form-select item-type-select" data-index="${rowIndex}" required>
+                                <option value="">-- Select Type --</option>
+                                <option value="consumable">Consumable</option>
+                                <option value="medication">Medication</option>
+                            </select>
+                        </div>
+                        <div class="col-md-8">
+                            <select class="form-select item-select" name="Items[${rowIndex}].ItemId" data-index="${rowIndex}" disabled required>
+                                <option value="">-- First select type --</option>
+                            </select>
+                            <input type="hidden" name="Items[${rowIndex}].ConsumableId" class="consumable-id" />
+                            <input type="hidden" name="Items[${rowIndex}].MedicationId" class="medication-id" />
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <input type="number" name="Items[${rowIndex}].Quantity" class="form-control" min="1" placeholder="Enter quantity" required />
+                </td>
+                <td class="text-center">
+                    <button type="button" class="btn btn-sm btn-outline-danger remove-row">
+                        <i class="bi bi-trash"></i>
+                        Remove
+                    </button>
+                </td>
+            `;
+
+            tbody.appendChild(row);
+            rowIndex++;
+        }
+
+        // Add item button click
+        document.getElementById('addItemBtn').addEventListener('click', addItemRow);
+
+        // Handle item type change
+        document.addEventListener('change', function(e) {
+            if (e.target.classList.contains('item-type-select')) {
+                const index = e.target.getAttribute('data-index');
+                const itemSelect = document.querySelector(`.item-select[data-index="${index}"]`);
+                const type = e.target.value;
+
+                itemSelect.innerHTML = '<option value="">-- Select Item --</option>';
+                itemSelect.disabled = false;
+
+                if (type === 'consumable') {
+                    consumables.forEach(item => {
+                        const option = document.createElement('option');
+                        option.value = item.id;
+                        option.textContent = item.name;
+                        option.setAttribute('data-type', 'consumable');
+                        itemSelect.appendChild(option);
+                    });
+                } else if (type === 'medication') {
+                    medications.forEach(item => {
+                        const option = document.createElement('option');
+                        option.value = item.id;
+                        option.textContent = item.name;
+                        option.setAttribute('data-type', 'medication');
+                        itemSelect.appendChild(option);
+                    });
+                }
+            }
+
+            // Handle item selection
+            if (e.target.classList.contains('item-select')) {
+                const row = e.target.closest('tr');
+                const selectedOption = e.target.options[e.target.selectedIndex];
+                const type = selectedOption.getAttribute('data-type');
+                const value = e.target.value;
+
+                const consumableInput = row.querySelector('.consumable-id');
+                const medicationInput = row.querySelector('.medication-id');
+
+                if (type === 'consumable') {
+                    consumableInput.value = value;
+                    medicationInput.value = '';
+                } else if (type === 'medication') {
+                    medicationInput.value = value;
+                    consumableInput.value = '';
+                }
+            }
+        });
+
+        // Handle remove row
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.remove-row')) {
+                e.target.closest('tr').remove();
+            }
+        });
+
+        // Add initial row
+        addItemRow();
+    </script>
+}

@@ -1,0 +1,576 @@
+﻿@model WebApplicationMVC.Models.Ward
+@{
+    ViewData["Title"] = "Edit Ward";
+}
+
+<div class="edit-ward-container">
+    <!-- Header Section -->
+    <div class="page-header">
+        <div class="header-content">
+            <div class="header-icon">
+                <i class="fas fa-edit"></i>
+            </div>
+            <div class="header-text">
+                <h1 class="page-title">Edit Ward</h1>
+                <p class="page-subtitle">Update ward information and bed capacity</p>
+            </div>
+        </div>
+        <a asp-action="Index" class="btn-back">
+            <i class="fas fa-arrow-left"></i>
+            <span>Back to Wards</span>
+        </a>
+    </div>
+
+    <!-- Edit Form Card -->
+    <div class="form-card">
+        <div class="form-card-header">
+            <i class="fas fa-hospital"></i>
+            <span>Ward Details</span>
+        </div>
+        <div class="form-card-body">
+            <form asp-action="Edit" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger validation-summary" role="alert">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>Please correct the errors below:</span>
+                </div>
+
+                <input type="hidden" asp-for="WardId" />
+
+                <!-- Ward Name -->
+                <div class="form-group-modern">
+                    <label asp-for="Name" class="form-label-modern">
+                        <i class="fas fa-building"></i>
+                        Ward Name
+                    </label>
+                    <input asp-for="Name" class="form-control-modern" placeholder="e.g., ICU, General Ward" />
+                    <span asp-validation-for="Name" class="validation-message"></span>
+                </div>
+
+                <!-- Total Beds -->
+                <div class="form-group-modern">
+                    <label asp-for="TotalBeds" class="form-label-modern">
+                        <i class="fas fa-bed"></i>
+                        Total Beds
+                    </label>
+                    <input asp-for="TotalBeds" type="number" class="form-control-modern" placeholder="Enter total bed capacity" min="0" />
+                    <span asp-validation-for="TotalBeds" class="validation-message"></span>
+                    <small class="form-hint">Maximum bed capacity for this ward</small>
+                </div>
+
+                <!-- Available Beds -->
+                <div class="form-group-modern">
+                    <label asp-for="AvailableBeds" class="form-label-modern">
+                        <i class="fas fa-check-circle"></i>
+                        Available Beds
+                    </label>
+                    <input asp-for="AvailableBeds" type="number" class="form-control-modern" placeholder="Enter available beds" min="0" />
+                    <span asp-validation-for="AvailableBeds" class="validation-message"></span>
+                    <small class="form-hint">Number of beds currently unoccupied</small>
+                </div>
+
+                <!-- Bed Statistics Display -->
+                <div class="bed-statistics">
+                    <div class="stat-box">
+                        <div class="stat-icon occupied">
+                            <i class="fas fa-user-injured"></i>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-label">Occupied Beds</div>
+                            <div class="stat-value" id="occupiedBeds">-</div>
+                        </div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-icon available">
+                            <i class="fas fa-bed"></i>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-label">Available Beds</div>
+                            <div class="stat-value" id="availableBeds">@Model.AvailableBeds</div>
+                        </div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-icon total">
+                            <i class="fas fa-th-large"></i>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-label">Total Capacity</div>
+                            <div class="stat-value" id="totalBeds">@Model.TotalBeds</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="form-actions">
+                    <button type="submit" class="btn-save">
+                        <i class="fas fa-save"></i>
+                        <span>Save Changes</span>
+                    </button>
+                    <a asp-action="Index" class="btn-cancel">
+                        <i class="fas fa-times"></i>
+                        <span>Cancel</span>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Information Panel -->
+    <div class="info-panel">
+        <div class="info-icon">
+            <i class="fas fa-info-circle"></i>
+        </div>
+        <div class="info-content">
+            <h5 class="info-title">Important Notes</h5>
+            <ul class="info-list">
+                <li><i class="fas fa-check"></i> Ensure total beds match physical ward capacity</li>
+                <li><i class="fas fa-check"></i> Available beds should not exceed total beds</li>
+                <li><i class="fas fa-check"></i> Changes will affect bed allocation system</li>
+                <li><i class="fas fa-check"></i> Ward name should be unique and descriptive</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .edit-ward-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .header-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #8B1538 0%, #B76E79 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            box-shadow: 0 4px 15px rgba(139, 21, 56, 0.3);
+        }
+
+        .header-text {
+            flex: 1;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 0.25rem;
+        }
+
+        .page-subtitle {
+            font-size: 1rem;
+            color: #6c757d;
+            margin: 0;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: #ffffff;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            color: #6c757d;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+            .btn-back:hover {
+                background: #f8f9fa;
+                border-color: #8B1538;
+                color: #8B1538;
+                transform: translateX(-4px);
+            }
+
+        /* Form Card */
+        .form-card {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .form-card-header {
+            background: linear-gradient(135deg, #8B1538 0%, #B76E79 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .form-card-body {
+            padding: 2.5rem;
+        }
+
+        /* Form Groups */
+        .form-group-modern {
+            margin-bottom: 2rem;
+        }
+
+        .form-label-modern {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.75rem;
+            font-size: 1rem;
+        }
+
+            .form-label-modern i {
+                color: #8B1538;
+                font-size: 1.1rem;
+            }
+
+        .form-control-modern {
+            width: 100%;
+            padding: 0.875rem 1.25rem;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+            .form-control-modern:focus {
+                outline: none;
+                border-color: #8B1538;
+                background: #ffffff;
+                box-shadow: 0 0 0 0.2rem rgba(139, 21, 56, 0.1);
+            }
+
+        .form-hint {
+            display: block;
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+            color: #6c757d;
+            font-style: italic;
+        }
+
+        .validation-message {
+            display: block;
+            margin-top: 0.5rem;
+            color: #dc3545;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .validation-summary {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 1.25rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+            .validation-summary i {
+                font-size: 1.25rem;
+            }
+
+        /* Bed Statistics */
+        .bed-statistics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+            padding: 2rem;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+        }
+
+        .stat-box {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+            .stat-icon.occupied {
+                background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+                color: #dc2626;
+            }
+
+            .stat-icon.available {
+                background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+                color: #16a34a;
+            }
+
+            .stat-icon.total {
+                background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+                color: #0284c7;
+            }
+
+        .stat-info {
+            flex: 1;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: #6c757d;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #2c3e50;
+            line-height: 1;
+            margin-top: 0.25rem;
+        }
+
+        /* Form Actions */
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2.5rem;
+            padding-top: 2rem;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .btn-save {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #8B1538 0%, #B76E79 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(139, 21, 56, 0.3);
+        }
+
+            .btn-save:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(139, 21, 56, 0.4);
+            }
+
+            .btn-save:active {
+                transform: translateY(0);
+            }
+
+        .btn-cancel {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 1rem 2rem;
+            background: #ffffff;
+            color: #6c757d;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+            .btn-cancel:hover {
+                background: #f8f9fa;
+                border-color: #dc3545;
+                color: #dc3545;
+            }
+
+        /* Information Panel */
+        .info-panel {
+            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+            border-radius: 16px;
+            padding: 2rem;
+            display: flex;
+            gap: 1.5rem;
+            border: 2px solid #7dd3fc;
+        }
+
+        .info-icon {
+            width: 50px;
+            height: 50px;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0284c7;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .info-content {
+            flex: 1;
+        }
+
+        .info-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #0c4a6e;
+            margin-bottom: 1rem;
+        }
+
+        .info-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+            .info-list li {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                padding: 0.5rem 0;
+                color: #0c4a6e;
+                font-size: 0.95rem;
+            }
+
+            .info-list i {
+                color: #16a34a;
+                font-size: 0.875rem;
+            }
+
+        /* Responsive Design */
+        @@media (max-width: 768px) {
+            .page-header
+
+        {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .header-content {
+            width: 100%;
+        }
+
+        .btn-back {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .form-card-body {
+            padding: 1.5rem;
+        }
+
+        .bed-statistics {
+            grid-template-columns: 1fr;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .info-panel {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .info-icon {
+            margin: 0 auto;
+        }
+
+        }
+
+        /* Animation */
+        .form-card {
+            animation: slideIn 0.5s ease forwards;
+        }
+
+        @@keyframes slideIn {
+            from
+
+        {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        }
+    </style>
+}
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        
+        function updateBedStatistics() {
+            const totalBeds = parseInt(document.querySelector('input[name="TotalBeds"]').value) || 0;
+            const availableBeds = parseInt(document.querySelector('input[name="AvailableBeds"]').value) || 0;
+            const occupiedBeds = Math.max(0, totalBeds - availableBeds);
+
+            document.getElementById('occupiedBeds').textContent = occupiedBeds;
+            document.getElementById('availableBeds').textContent = availableBeds;
+            document.getElementById('totalBeds').textContent = totalBeds;
+
+            
+            const availableBedsInput = document.querySelector('input[name="AvailableBeds"]');
+            if (availableBeds > totalBeds) {
+                availableBedsInput.setCustomValidity('Available beds cannot exceed total beds');
+            } else {
+                availableBedsInput.setCustomValidity('');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            updateBedStatistics();
+
+            
+            document.querySelector('input[name="TotalBeds"]').addEventListener('input', updateBedStatistics);
+            document.querySelector('input[name="AvailableBeds"]').addEventListener('input', updateBedStatistics);
+        });
+    </script>
+}

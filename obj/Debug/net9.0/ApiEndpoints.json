@@ -1,0 +1,12 @@
+[
+  {
+    "ContainingType": "WebApplicationMVC.Controllers.DataSeedingController",
+    "Method": "SeedDummyUsers",
+    "RelativePath": "api/DataSeeding/seed-dummy-users",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  }
+]

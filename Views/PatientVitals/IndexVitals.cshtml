@@ -1,0 +1,273 @@
+﻿@model IEnumerable<WebApplicationMVC.Models.Kananelo.PatientVitals>
+@{
+    ViewData["Title"] = "View Patient Vitals";
+}
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["DeleteMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        @TempData["DeleteMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<h1>View Patient's Vitals </h1>
+<br />
+<br />
+<a asp-action="RecordPatientVitals" class="btn btn-outline-info">Record Vitals</a>
+<br />
+<br />
+<input type="text" placeholder="Search Patient..." id="searchBox" class="form-control" />
+<br />
+<br/>
+<h2>Sort The Table</h2>
+<form class="form-box" method="get">
+    <div class="row mb-3">
+        <div class="col">
+            <label>Patient</label>
+            <select name="patientid" asp-items="ViewBag.patients" class="form-control select2" onchange="this.form.submit()">
+                <option value="">-- All Patients --</option>
+            </select>
+        </div>
+
+        <div class="col">
+            <label>Employee</label>
+            <select name="employeeid" asp-items="ViewBag.employees" class="form-control select2" onchange="this.form.submit()">
+                <option value="">-- All Employees --</option>
+            </select>
+        </div>
+
+        @* <div class="col">
+            <label>Pain Level</label>
+            <input type="number" name="painlevel" class="form-control" onchange="this.form.submit()" />
+        </div>
+
+        <div class="col">
+            <label>Heart rate</label>
+            <input type="number" name="heartrate" class="form-control" onchange="this.form.submit()" />
+        </div>
+
+        <div class="col">
+            <label>Temperature</label>
+            <input type="number" name="temperature" class="form-control" onchange="this.form.submit()" />
+        </div> *@
+
+    </div>
+
+</form>
+<br />
+<div class="card-custom shadow-sm">
+    <div class="card-header-custom">
+        <h5><i class="bi bi-table"></i> Patient List</h5>
+    </div>
+    <div class="table-responsive">
+        <table id="people-table" class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Patient FirstName</th>
+                    <th>Patient LastName</th>
+                    <th>Temperature</th>
+                    <th>Heart Rate</th>
+                    <th>Raspiratory Rate</th>
+                    <th>Systolic Blood Pressure</th>
+                    <th>Diastolic Blood Pressure</th>
+                    <th>Oxygen Saturation</th>
+                    <th>Pain Level(0-10)</th>
+                    <th>Sugar level</th>
+                    <th>Employee Role</th>
+                    <th>Employee LastName</th>
+                    <th>Controls</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var data in Model)
+                {
+                    <tr>
+                        <td>@data.Patient.FirstName</td>
+                        <td>@data.Patient.LastName</td>
+                        <td>@data.Temperature</td>
+                        <td>@data.HeartRate</td>
+                        <td>@data.RaspiratoryRate</td>
+                        <td>@data.SystolicBp</td>
+                        <td>@data.DiastolicBp</td>
+                        <td>@data.OxygenSaturation</td>
+                        <td>@data.PainLevel</td>
+                        <td>@data.BloodGlueCose</td>
+                        <td>@ViewBag.RoleName</td>
+                        <td>@data.ApplicationUser.LastName</td>
+                        <td>
+                            <a asp-action="EditPatientVitals" asp-controller="PatientVitals" asp-route-id="@data.VitalsID" class="btn btn-outline-success">Edit</a> <br /> 
+                            <a asp-action="Index" asp-controller="PatientVitals" asp-route-patientId="@data.PatientID" class="btn btn-outline-success"> 
+                                View Chart
+                            </a><br />
+                            <a asp-action="DownloadVitalsPdf"
+                               asp-controller="PatientVitals"
+                               asp-route-id="@data.PatientID"
+                               class="btn btn-outline-danger">
+                                <i class="bi bi-file-earmark-pdf"></i> Download PDF
+                            </a><br />
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        </div>
+</div>
+<br />
+<br />
+@* Scripts *@
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="~/js/site.js"></script>
+
+@{
+    if (ViewBag.RoleName == "Nurse")
+    {
+        <a asp-controller="LoggedUser" asp-action="IndexNurse" class="btn btn-danger">Close</a>
+    }
+    if (ViewBag.RoleName == "Matron")
+    {
+        <a asp-controller="LoggedUser" asp-action="IndexMatron" class="btn btn-danger">Close</a>
+    }
+}
+
+@section Styles {
+    <style>
+        /* Page header */
+        .page-title {
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+            .page-title i {
+                color: #8B1538;
+            }
+
+        /* Add button */
+        .btn-add-patient {
+            background: linear-gradient(135deg, #8B1538, #B76E79);
+            border: none;
+            color: #fff;
+            padding: 0.6rem 1.3rem;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+            .btn-add-patient:hover {
+                opacity: 0.9;
+            }
+
+        /* Stat cards */
+        .stat-card {
+            border-radius: 12px;
+            padding: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: #fff;
+        }
+
+            .stat-card i {
+                font-size: 2rem;
+            }
+
+            .stat-card h3 {
+                margin: 0;
+                font-weight: 700;
+            }
+
+            .stat-card.total {
+                background: linear-gradient(135deg, #8B1538, #B76E79);
+            }
+
+            .stat-card.active {
+                background: linear-gradient(135deg, #16a34a, #4ade80);
+            }
+
+            .stat-card.discharged {
+                background: linear-gradient(135deg, #6c757d, #adb5bd);
+            }
+
+        /* Card wrapper */
+        .card-custom {
+            border-radius: 12px;
+            background: #fdfdfd;
+            border: 1px solid #e9ecef;
+        }
+
+        .card-header-custom {
+            background: linear-gradient(135deg, #8B1538, #B76E79);
+            color: white;
+            padding: 0.8rem 1.2rem;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+        }
+
+        /* Table */
+        .table thead {
+            background: #f8f9fa;
+        }
+
+            .table thead th {
+                color: #2c3e50;
+                text-transform: uppercase;
+                font-size: 0.85rem;
+            }
+
+        /* Status badges */
+        .badge.ward {
+            background: #4A90A4;
+            color: #fff;
+        }
+
+        .status-active {
+            background: #198754;
+        }
+
+        .status-discharged {
+            background: #6c757d;
+        }
+
+        /* Action buttons */
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: none;
+            margin: 0 2px;
+            cursor: pointer;
+        }
+
+            .btn-action.view {
+                background: #e7f1ff;
+                color: #0d6efd;
+            }
+
+            .btn-action.edit {
+                background: #fff4e5;
+                color: #d97706;
+            }
+
+            .btn-action.discharge {
+                background: #ffe5e9;
+                color: #8B1538;
+            }
+
+            .btn-action:hover {
+                opacity: 0.85;
+            }
+    </style>
+}

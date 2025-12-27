@@ -1,0 +1,363 @@
+@model WebApplicationMVC.ViewModels.MedicationListViewModel
+
+@{
+    ViewData["Title"] = "Medications";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #7c3848 0%, #5d2a36 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+    }
+
+    .filter-card {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .medication-row {
+        transition: background 0.2s ease;
+    }
+
+    .medication-row:hover {
+        background: #f8f9fa;
+    }
+</style>
+
+<div class="container-fluid mt-3">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h2 class="mb-2">
+                    <i class="bi bi-capsule-pill me-2"></i>
+                    Medications Management
+                </h2>
+                <p class="mb-0 opacity-75">
+                    <i class="bi bi-prescription2 me-2"></i>
+                    Total: @Model.Items.Count |
+                    Active: @Model.Items.Count(m => !m.IsDiscontinued) |
+                    Discontinued: @Model.Items.Count(m => m.IsDiscontinued)
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <a asp-action="Create" class="btn btn-light btn-lg me-2">
+                    <i class="bi bi-plus-circle-fill me-2"></i>
+                    Add New
+                </a>
+                <form asp-action="AddExistingToInventory" method="post" class="d-inline"
+                      onsubmit="return confirm('This will add all existing medications to the inventory. Continue?');">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="bi bi-box-arrow-in-down me-2"></i>
+                        Sync to Inventory
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @TempData["Message"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Filters and Controls -->
+    <div class="filter-card">
+        <div class="row g-3 align-items-end">
+            <!-- Search -->
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-search me-1"></i>
+                    Search
+                </label>
+                <input type="text" id="searchInput" class="form-control" placeholder="Search medications...">
+            </div>
+
+            <!-- Status Filter -->
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-funnel me-1"></i>
+                    Status
+                </label>
+                <select id="statusFilter" class="form-select">
+                    <option value="">All Status</option>
+                    <option value="Active">Active</option>
+                    <option value="Discontinued">Discontinued</option>
+                </select>
+            </div>
+
+            <!-- Dosage Form Filter -->
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-capsule me-1"></i>
+                    Dosage Form
+                </label>
+                <select id="dosageFilter" class="form-select">
+                    <option value="">All Forms</option>
+                    @foreach (var form in Model.Items.Select(i => i.DosageForm).Where(f => !string.IsNullOrEmpty(f)).Distinct().OrderBy(f => f))
+                    {
+                        <option value="@form">@form</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Strength Filter -->
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-thermometer-half me-1"></i>
+                    Strength
+                </label>
+                <select id="strengthFilter" class="form-select">
+                    <option value="">All Strengths</option>
+                    @foreach (var strength in Model.Items.Where(i => i.Strength != null).Select(i => i.Strength).Distinct().OrderBy(s => s))
+                    {
+                        <option value="@strength">@strength</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Sort By -->
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-sort-down me-1"></i>
+                    Sort By
+                </label>
+                <select id="sortBy" class="form-select">
+                    <option value="name-asc">Name (A-Z)</option>
+                    <option value="name-desc">Name (Z-A)</option>
+                    <option value="status">Status</option>
+                    <option value="dosage">Dosage Form</option>
+                </select>
+            </div>
+
+            <!-- Clear Button -->
+            <div class="col-md-1">
+                <button class="btn btn-outline-secondary w-100" id="clearFilters" title="Clear Filters">
+                    <i class="bi bi-x-circle"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Quick Filters -->
+        <div class="row mt-3">
+            <div class="col-12">
+                <div class="d-flex gap-2 flex-wrap">
+                    <span class="text-muted me-2">Quick Filters:</span>
+                    <button class="btn btn-sm btn-outline-success quick-filter" data-status="Active">
+                        <i class="bi bi-check-circle"></i> Active Only
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger quick-filter" data-status="Discontinued">
+                        <i class="bi bi-x-circle"></i> Discontinued Only
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Items Count -->
+    <div class="mb-3">
+        <p class="text-muted">
+            Showing <strong id="visibleCount">@Model.Items.Count</strong> of <strong>@Model.Items.Count</strong> medications
+        </p>
+    </div>
+
+    <!-- Table -->
+    <div class="card shadow-sm border-0 rounded">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th>Dosage Form</th>
+                            <th>Strength</th>
+                            <th>Status</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="medicationTable">
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr class="medication-row"
+                                data-name="@(item.Name?.ToLower() ?? "")"
+                                data-description="@(item.Description?.ToLower() ?? "")"
+                                data-dosage="@(item.DosageForm?.ToLower() ?? "")"
+                                data-strength="@(item.Strength?.ToString().ToLower() ?? "")"
+                                data-status="@(!item.IsDiscontinued ? "Active" : "Discontinued")">
+                                <td class="fw-bold">
+                                    <i class="bi bi-capsule-pill text-primary me-2"></i>
+                                    @item.Name
+                                </td>
+                                <td>@item.Description</td>
+                                <td>
+                                    <span class="badge bg-info">@item.DosageForm</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary">@item.Strength</span>
+                                </td>
+                                <td>
+                                    @if (!item.IsDiscontinued)
+                                    {
+                                        <span class="badge bg-success">
+                                            <i class="bi bi-check-circle"></i> Active
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">
+                                            <i class="bi bi-x-circle"></i> Discontinued
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group" role="group">
+                                        <a asp-action="Edit"
+                                           asp-route-id="@item.Id"
+                                           class="btn btn-sm btn-outline-info"
+                                           title="Edit">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                        <a asp-action="Delete"
+                                           asp-route-id="@item.Id"
+                                           class="btn btn-sm btn-outline-danger"
+                                           title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const searchInput = document.getElementById('searchInput');
+        const statusFilter = document.getElementById('statusFilter');
+        const dosageFilter = document.getElementById('dosageFilter');
+        const strengthFilter = document.getElementById('strengthFilter');
+        const sortBy = document.getElementById('sortBy');
+        const clearFiltersBtn = document.getElementById('clearFilters');
+        const quickFilterBtns = document.querySelectorAll('.quick-filter');
+
+        function applyFilters() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const statusValue = statusFilter.value;
+            const dosageValue = dosageFilter.value.toLowerCase();
+            const strengthValue = strengthFilter.value.toLowerCase();
+
+            let visibleCount = 0;
+            const rows = document.querySelectorAll('.medication-row');
+
+            rows.forEach(row => {
+                const name = row.getAttribute('data-name');
+                const description = row.getAttribute('data-description');
+                const dosage = row.getAttribute('data-dosage');
+                const strength = row.getAttribute('data-strength');
+                const status = row.getAttribute('data-status');
+
+                let show = true;
+
+                // Search filter
+                if (searchTerm && !name.includes(searchTerm) && !description.includes(searchTerm) && !dosage.includes(searchTerm) && !strength.includes(searchTerm)) {
+                    show = false;
+                }
+
+                // Status filter
+                if (statusValue && status !== statusValue) {
+                    show = false;
+                }
+
+                // Dosage filter
+                if (dosageValue && dosage !== dosageValue) {
+                    show = false;
+                }
+
+                // Strength filter
+                if (strengthValue && strength !== strengthValue) {
+                    show = false;
+                }
+
+                row.style.display = show ? '' : 'none';
+                if (show) visibleCount++;
+            });
+
+            document.getElementById('visibleCount').textContent = visibleCount;
+        }
+
+        function applySorting() {
+            const sortValue = sortBy.value;
+            const tbody = document.getElementById('medicationTable');
+            const rows = Array.from(tbody.querySelectorAll('.medication-row'));
+
+            rows.sort((a, b) => {
+                const nameA = a.getAttribute('data-name');
+                const nameB = a.getAttribute('data-name');
+                const statusA = a.getAttribute('data-status');
+                const statusB = b.getAttribute('data-status');
+                const dosageA = a.getAttribute('data-dosage');
+                const dosageB = b.getAttribute('data-dosage');
+
+                switch(sortValue) {
+                    case 'name-asc':
+                        return nameA.localeCompare(nameB);
+                    case 'name-desc':
+                        return nameB.localeCompare(nameA);
+                    case 'status':
+                        return statusB.localeCompare(statusA); // Active first
+                    case 'dosage':
+                        return dosageA.localeCompare(dosageB);
+                    default:
+                        return 0;
+                }
+            });
+
+            rows.forEach(row => tbody.appendChild(row));
+        }
+
+        // Event listeners
+        searchInput.addEventListener('input', applyFilters);
+        statusFilter.addEventListener('change', applyFilters);
+        dosageFilter.addEventListener('change', applyFilters);
+        strengthFilter.addEventListener('change', applyFilters);
+        sortBy.addEventListener('change', applySorting);
+
+        // Quick filters
+        quickFilterBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const status = this.getAttribute('data-status');
+                statusFilter.value = status;
+                applyFilters();
+            });
+        });
+
+        // Clear filters
+        clearFiltersBtn.addEventListener('click', function() {
+            searchInput.value = '';
+            statusFilter.value = '';
+            dosageFilter.value = '';
+            strengthFilter.value = '';
+            sortBy.value = 'name-asc';
+            applyFilters();
+            applySorting();
+        });
+    </script>
+}

@@ -1,0 +1,172 @@
+﻿@model WebApplicationMVC.Models.Patient
+@{
+	ViewData["Title"] = "Patient Folder";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<h1>Patient Folder</h1>
+
+<div class="container mt-5">
+	<!--Back Button-->
+	<div class="container mt-5">
+		<div class="row mb-3">
+			<div class="col">
+				<a asp-action="Index" class="btn btn-outline-secondary">
+					<i class="fas fa-arrow-left"></i> Back 
+				</a>
+			</div>
+		</div>
+
+
+		<div class="row">
+			<!--Patient info Card-->
+			
+
+
+		  <div class="col-lg-6 col-md-8 col-sm-10">
+			<div class="card shadow-sm mb-4">
+				<div class="card-body">
+						<div class="d-flex align-items-center p-3 border-bottom rounded-top" style="background-color: #f8f9fa;">
+							<i class="fas fa-user-circle fa-3x text-primary me-3"></i>
+							<div>
+								<h4 class="mb-1 fw-semibold">@Model.FirstName @Model.LastName</h4>
+								<small class="text-muted">Patient Profile</small>
+							</div>
+						</div>
+
+
+
+					<div class="row">
+						<div class="col-12 mb-2">
+							<strong>Date of Birth:</strong> @Model.DateOfBirth.ToShortDateString()
+						</div>
+						<div class="col-12 mb-2">
+							<strong>Gender:</strong> @Model.Gender
+						</div>
+						<div class="col-12 mb-2">
+							<strong>Contact:</strong> @Model.ContactNumber
+						</div>
+						<div class="col-12 mb-2">
+							<strong>Email:</strong> @Model.Email
+						</div>
+						 <div class="col-12 mb-2">
+								<strong>Admitted Ward:</strong> @(string.IsNullOrWhiteSpace(Model.Ward?.Name) ? "Not Assigned" : Model.Ward.Name)
+						 </div>
+						 <div class="col-12 mb-2">
+								<strong>Admission Date:</strong>@Model.AdmissionDate
+						 </div>
+						 <div class="col-12 mb-2">
+								<strong>Discharge Date:</strong>@Model.DischargeDate
+						 </div>
+					</div>
+					</div>
+			</div>
+		  </div>
+		</div>
+
+		
+
+		<div class="col-md-8">
+			
+			
+
+			<!--Patient Medical History-->
+			<div class="card shadow-sm mb-4">
+				<div class="card-body">
+					<h4 class="card-title">Patient Medical History</h4>
+					@if(Model.medicalHistories != null && Model.medicalHistories . Any())
+					{
+						<ul class="list-group">
+							@foreach(var medical in Model.medicalHistories)
+							{
+								<li>
+									<strong>Has Allergies:</strong>@medical.HasAllergies<br />
+									<strong>Allergy Details:</strong>@medical.AllergyDetails<br />
+									<strong>Chronic Illiness:</strong>@medical.HasChronicIllness<br />
+									<strong>Is the Patient pregnant:</strong>@medical.IsPregnant<br />
+									<strong>Does the patient use contraceptives:</strong>@medical.UsesContraceptives<br />
+									<strong>Does the Patient Smoke:</strong>@medical.Smokes<br />
+									<strong>Does the patinet consumes alcohol:</strong>@medical.DrinksAlcohol<br />
+									<strong>Does the patient have family diabetes:</strong>@medical.FamilyDiabetes<br />
+									<strong>Has Allergies:</strong>@medical.FamilyCancer<br />
+									<strong>Has Allergies:</strong>@medical.FamilyHeartDisease<br />
+									<strong>Has Allergies:</strong>@medical.OtherNotes<br />
+								</li>
+							}
+						</ul>
+					}
+					else
+					{
+						<p>No treatment records found.</p>
+					}
+				</div>
+			</div>
+
+			<!--Treatment Care-->
+
+			<div class="card shadow-sm mb-4">
+				<div class="card-body">
+					<h4 class="card-title">Treatment</h4>
+					@if (Model.TreatPatients != null && Model.TreatPatients.Any())
+					{
+						<ul class="list-group">
+							@foreach (var treatment in Model.TreatPatients)
+							{
+								<li class="list-group-item">
+									<strong>Treatment Date:</strong> @treatment.TreatmentDate.ToShortDateString() <br />
+									<strong>Treatment Type:</strong> @treatment.TreatmentType 
+									
+								</li>
+							}
+						</ul>
+					}
+					else
+					{
+						<p>No treatment records found.</p>
+					}
+
+				</div>
+			</div>
+
+			<!--Vitals Card-->
+
+			<div class="card shadow-sm mb-4">
+				<div class="card-body">
+					<h4 class="card-title">Patient Vitals</h4>
+					@if(Model.PatientVitals !=null && Model.PatientVitals.Any())
+					{
+						<ul class="list-group">
+							@foreach(var vitals in Model.PatientVitals)
+							{
+								<li class="list-group-item">
+									<strong>Temperature:</strong>@vitals.Temperature<br/>
+									<strong>Heart Rate:</strong>@vitals.HeartRate<br />
+									<strong>Raspiratory Rate:</strong>@vitals.RaspiratoryRate<br />
+									<strong>Systolic Bp:</strong>@vitals.SystolicBp<br />
+									<strong>Diastolic Bp:</strong>@vitals.DiastolicBp<br />
+									<strong>Oxygen Saturation:</strong>@vitals.OxygenSaturation<br />
+									<strong>Pain Level:</strong>@vitals.PainLevel<br />
+									<strong>Blood Glucose:</strong>@vitals.BloodGlueCose <br />
+									<strong>Created At:</strong> @ViewBag.CreatedDate
+
+								</li>
+							}
+						</ul>
+					}
+					else
+					{
+						<p>No vitals records found.</p>
+					}
+
+					
+
+				</div>
+			</div>
+
+		</div>
+
+
+	</div>
+</div>

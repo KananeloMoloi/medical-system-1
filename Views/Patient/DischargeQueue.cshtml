@@ -1,0 +1,57 @@
+﻿@model IEnumerable<WebApplicationMVC.Models.Patient>
+
+@{
+    ViewData["Title"] = "Patient Folder";
+}
+
+
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-10 mx-auto">
+            <div class="card-custom shadow-sm">
+                <div class="card-header-custom">
+                    <!-- Maroon Header -->
+                    <div class="card shadow-sm border-0 mt-4">
+                        <!-- Fixed, full-size maroon header -->
+                        <div class="card-header text-white d-flex justify-content-between align-items-center rounded-top"
+                             style="background-color: #8B1538; padding: 1rem 1.5rem;">
+                            <h5 class=" mb-0">
+                                <i class="bi bi-table me-2"></i> Patients Ready for Discharge
+                            </h5>
+                        </div>
+                    </div>
+                 </div>
+   
+    <table class="table table-bordered">
+        <thead class="table-light">
+            <tr>
+                <th>Name</th>
+                <th>Admission Date</th>
+                <th>Ward</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var patient in Model)
+            {
+                <tr>
+                    <td>@patient.FullName</td>
+                    <td>
+                        @patient.AdmissionDate.ToShortDateString()
+                    </td>
+                    <td>@patient.Ward?.Name</td>
+                    <td>
+                        <a asp-action="ReviewDischarge" asp-route-id="@patient.Id" class="btn btn-info btn-sm">Review</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+ </div>
+</div>
+
+
+</div>

@@ -1,0 +1,209 @@
+@using WebApplicationMVC
+@using WebApplicationMVC.ViewModels
+@model MedicationCreateViewModel
+@{
+    ViewData["Title"] = "Create Medication";
+}
+
+<style>
+    /* Stock Subsystem Unified Color Scheme */
+    .page-header {
+        background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .back-btn {
+        background: white;
+        color: #2c3e50;
+        border: 2px solid white;
+        transition: all 0.3s;
+    }
+
+    .back-btn:hover {
+        background: transparent;
+        color: white;
+        border-color: white;
+    }
+
+    .form-card {
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border: none;
+    }
+
+    .submit-btn {
+        background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+        border: none;
+        padding: 0.75rem 2rem;
+        color: white;
+        transition: transform 0.2s;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+        color: white;
+    }
+
+    .cancel-btn {
+        background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+        border: none;
+        padding: 0.75rem 2rem;
+        color: white;
+        transition: transform 0.2s;
+    }
+
+    .cancel-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(108, 117, 125, 0.3);
+        color: white;
+    }
+
+    .guidelines-card {
+        background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%);
+        border-left: 4px solid #28a745;
+    }
+</style>
+
+<div class="container mt-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="fw-bold mb-2">
+                    <i class="bi bi-plus-circle-fill me-2"></i>
+                    Create Medication
+                </h2>
+                <p class="mb-0 opacity-75">Add a new medication to the system</p>
+            </div>
+            <a asp-action="Index" class="btn back-btn">
+                <i class="bi bi-arrow-left me-2"></i>
+                Back to Medications
+            </a>
+        </div>
+    </div>
+
+    <!-- Two-column Layout -->
+    <div class="row g-4">
+        <!-- Left Column: Form -->
+        <div class="col-lg-8">
+            <div class="card form-card">
+                <div class="card-header bg-light py-3">
+                    <h5 class="mb-0 fw-semibold">
+                        <i class="bi bi-list-check me-2"></i>
+                        Medication Details
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" method="post" novalidate>
+                        <!-- Name -->
+                        <div class="mb-3">
+                            <label asp-for="Name" class="form-label fw-semibold">
+                                <i class="bi bi-capsule-pill me-2"></i>
+                                Medication Name <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="Name" class="form-control" placeholder="e.g., Ibuprofen, Penicillin..." />
+                            <small class="form-text text-muted">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Medication names must be unique. Use descriptive and consistent naming.
+                            </small>
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+
+                        <!-- Dosage Form -->
+                        <div class="mb-3">
+                            <label asp-for="DosageForm" class="form-label fw-semibold">
+                                <i class="bi bi-prescription2 me-2"></i>
+                                Dosage Form <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="DosageForm" class="form-control" placeholder="e.g., Tablet, Syrup, Injection..." />
+                            <small class="form-text text-muted">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Specify the form in which the medication is administered.
+                            </small>
+                            <span asp-validation-for="DosageForm" class="text-danger"></span>
+                        </div>
+
+                        <!-- Strength -->
+                        <div class="mb-3">
+                            <label asp-for="Strength" class="form-label fw-semibold">
+                                <i class="bi bi-calculator me-2"></i>
+                                Strength (mg/ml)
+                            </label>
+                            <input asp-for="Strength" type="number" class="form-control" placeholder="e.g., 500" />
+                            <small class="form-text text-muted">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Enter the strength value (e.g., 500 for 500mg).
+                            </small>
+                            <span asp-validation-for="Strength" class="text-danger"></span>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label fw-semibold">
+                                <i class="bi bi-card-text me-2"></i>
+                                Description
+                            </label>
+                            <textarea asp-for="Description" rows="4" class="form-control" maxlength="1000" placeholder="Describe what this medication is used for..."></textarea>
+                            <small class="form-text text-muted">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Brief description for other employees. Max 1000 characters.
+                            </small>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <!-- Discontinued Status -->
+                        <div class="form-check form-switch mb-4">
+                            <input asp-for="IsDiscontinued" class="form-check-input" />
+                            <label asp-for="IsDiscontinued" class="form-check-label fw-semibold">
+                                <i class="bi bi-x-circle me-2"></i>
+                                Is Discontinued?
+                            </label>
+                            <div class="form-text">
+                                Discontinued medications remain in the system but should not be assigned.
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn cancel-btn">
+                                <i class="bi bi-x-circle me-2"></i>
+                                Cancel
+                            </a>
+                            <button class="btn submit-btn" type="submit">
+                                <i class="bi bi-check-circle me-2"></i>
+                                Create Medication
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Guidelines -->
+        <div class="col-lg-4">
+            <div class="card guidelines-card border-0 shadow-sm">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-3">
+                        <i class="bi bi-lightbulb-fill text-success me-2"></i>
+                        Guidelines
+                    </h6>
+                    <ul class="small mb-0 ps-3">
+                        <li class="mb-2">Pick a clear, unique name (e.g., <em>Ibuprofen</em>, <em>Penicillin</em>).</li>
+                        <li class="mb-2">Use the description to help other admins understand the scope of this medication.</li>
+                        <li class="mb-2">Prefer marking as discontinued over deleting to keep an audit trail.</li>
+                        <li class="mb-0">You can edit or discontinue the medication at any time after creation.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

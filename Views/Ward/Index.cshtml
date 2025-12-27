@@ -1,0 +1,213 @@
+﻿@model IEnumerable<WebApplicationMVC.Models.Ward>
+
+@{
+    ViewData["Title"] = "Hospital Wards";
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <h2 class="display-6 mb-0">
+            <i class="bi bi-building-fill text-maroon me-2"></i> Hospital Wards
+        </h2>
+        <a asp-action="Create" class="btn btn-maroon shadow-sm">
+            <i class="bi bi-plus-lg me-1"></i> Add New Ward
+        </a>
+    </div>
+
+    
+    <form asp-action="Index" method="get" class="mb-4">
+        <div class="input-group">
+            <input type="text" name="searchString" value="@ViewData["CurrentFilter"]" class="form-control" placeholder="Search by ward name..." />
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search me-1"></i> Search</button>
+            <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i> Clear</a>
+        </div>
+    </form>
+    
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <!-- Improved Empty State -->
+        <div class="text-center p-5 rounded-3 bg-light border">
+            <i class="bi bi-clipboard-plus-fill display-1 text-muted"></i>
+            <h3 class="text-muted mt-3">No Wards Created</h3>
+            <p class="lead text-muted mb-3">Click “Add New Ward” to get started.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var ward in Model)
+            {
+                var available = ward.AvailableBeds;
+                var total = ward.TotalBeds;
+                var occupied = total - available;
+
+                
+                var percentFull = (total > 0) ? (int)(((double)occupied / total) * 100) : 0;
+
+                var progressColor = "bg-success";
+                if (percentFull >= 90)
+                {
+                    progressColor = "bg-danger";
+                }
+                else if (percentFull >= 60)
+                {
+                    progressColor = "bg-warning";
+                }
+
+                <div class="col-md-6 col-lg-4">
+                    <!-- Updated Card -->
+                    <div class="card shadow-sm h-100 ward-card">
+                        <div class="card-header bg-transparent pb-0 border-0 d-flex justify-content-between align-items-center">
+                            <h5 class="card-title-maroon mb-0">@ward.Name</h5>
+                            <a asp-action="Details" asp-route-id="@ward.WardId"
+                               class="btn btn-sm btn-outline-info-custom">
+                                <i class="bi bi-search me-1"></i> Details
+                            </a>
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                           
+                            <div class="d-flex justify-content-between align-items-end mb-2">
+                                <span class="fw-semibold text-muted">Occupancy</span>
+                                <span class="badge @progressColor rounded-pill fs-6">
+                                    @occupied / @total
+                                </span>
+                            </div>
+
+                            
+                            <div class="progress" style="height: 20px;">
+                                <div class="progress-bar @progressColor" role="progressbar"
+                                     style="width: @percentFull%;"
+                                     aria-valuenow="@occupied"
+                                     aria-valuemin="0"
+                                     aria-valuemax="@total">
+                                    @percentFull% Full
+                                </div>
+                            </div>
+
+                            <hr class="my-3">
+
+                           
+                            <div class="d-flex justify-content-around mt-auto">
+                                <div class="text-center">
+                                    <h4 class="mb-0 text-success">@available</h4>
+                                    <small class="text-muted"><i class="bi bi-person-check-fill me-1"></i> Available</small>
+                                </div>
+                                <div class="vr mx-2"></div>
+                                <div class="text-center">
+                                    <h4 class="mb-0 text-primary">@total</h4>
+                                    <small class="text-muted"><i class="bi bi-people-fill me-1"></i> Total Beds</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-light d-flex justify-content-end gap-2">
+                            <a asp-action="Edit" asp-route-id="@ward.WardId"
+                               class="btn btn-sm btn-outline-warning-custom">
+                                <i class="bi bi-pencil-fill me-1"></i> Edit
+                            </a>
+                            <form asp-action="Delete" asp-route-id="@ward.WardId" method="post" class="d-inline"
+                                  onsubmit="return confirm('Are you sure you want to delete this ward? This cannot be undone.');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger-custom">
+                                    <i class="bi bi-trash-fill me-1"></i> Delete
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+
+<style>
+    .text-maroon {
+        color: #8B1538;
+    }
+
+    .btn-maroon {
+        background-color: #8B1538;
+        color: #fff;
+        border-color: #8B1538;
+        transition: all 0.2s ease-in-out;
+    }
+
+        .btn-maroon:hover {
+            background-color: #6a112b;
+            color: #fff;
+            border-color: #6a112b;
+        }
+
+    .card-title-maroon {
+        font-weight: 600;
+        color: #8B1538;
+        font-size: 1.25rem;
+    }
+
+    .ward-card {
+        background-color: #fdfdfd; 
+        border: 1px solid #e0e0e0;
+        transition: all 0.2s ease-in-out;
+    }
+
+        .ward-card:hover {
+            box-shadow: 0 .25rem .75rem rgba(0,0,0, .07) !important;
+            transform: translateY(-3px);
+        }
+
+    .progress-bar {
+        font-weight: 500;
+    }
+
+    .fs-6 {
+        font-size: .9rem !important; /* Slightly smaller badge */
+    }
+
+    /* Custom Button Colors */
+    .btn-outline-info-custom {
+        color: #4A90A4;
+        border-color: #4A90A4;
+    }
+
+        .btn-outline-info-custom:hover {
+            background: #4A90A4;
+            color: #fff;
+        }
+
+    .btn-outline-warning-custom {
+        color: #d4af37;
+        border-color: #d4af37;
+    }
+
+        .btn-outline-warning-custom:hover {
+            background: #d4af37;
+            color: #fff;
+        }
+
+    .btn-outline-danger-custom {
+        color: #8B1538;
+        border-color: #8B1538;
+    }
+
+        .btn-outline-danger-custom:hover {
+            background: #8B1538;
+            color: #fff;
+        }
+</style>
+

@@ -1,0 +1,41 @@
+﻿@model WebApplicationMVC.Models.ApplicationUser
+@{
+    ViewData["Title"] = "View the Allowed Medical dispencement";
+}
+
+<div class="container my-4 p-4 bg-light rounded shadow-sm text-center">
+
+    <!-- Title -->
+    <h1>@Model.LastName's Allowed Medicine Dispencement</h1>
+    <hr class="my-4">
+
+    <!-- User Image -->
+    <img src="~/assets/img/Logos/User.jpg" class="img-fluid rounded mb-3" style="max-width: 200px;" alt="User Image" />
+
+    <!-- User Role -->
+    <h2>Role:</h2>
+    <p>@ViewBag.RoleName</p>
+
+    <!-- User Names -->
+    <h2>Names:</h2>
+    <p>@Model.LastName @Model.FirstName</p>
+
+    <!-- Allowed Medicine Schedule -->
+    <h2>Allowed Medicine Schedule:</h2>
+    @if (ViewBag.RoleName == "Nurse")
+    {
+        <p>Limited to Distributed Medicine Till Schedule 4</p>
+        <a asp-action="IndexNurse" asp-controller="LoggedUser" class="btn btn-danger mt-3">Close</a>
+    }
+    else if (ViewBag.RoleName == "Matron")
+    {
+        <p>Can Dispense any Medicine</p>
+        <a asp-action="IndexMatron" asp-controller="LoggedUser" class="btn btn-danger mt-3">Close</a>
+    }
+
+</div>
+
+
+
+
+

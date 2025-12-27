@@ -1,0 +1,529 @@
+@model IEnumerable<WebApplicationMVC.ViewModels.InventoryViewModel>
+
+@{
+    ViewData["Title"] = "Inventory";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #7c3848 0%, #5d2a36 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+    }
+
+    .filter-card {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .inventory-row {
+        transition: background 0.2s ease;
+    }
+
+    .inventory-row:hover {
+        background: #f8f9fa;
+    }
+
+    .stock-status {
+        font-weight: 600;
+    }
+</style>
+
+<div class="container mt-3">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h2 class="mb-2">
+                    <i class="bi bi-box2-fill me-2"></i>
+                    Inventory Management
+                </h2>
+                <p class="mb-0 opacity-75">
+                    <i class="bi bi-boxes me-2"></i>
+                    Total Items: @Model.Count() |
+                    Consumables: @Model.Count(i => i.Category == "Consumable") |
+                    Medications: @Model.Count(i => i.Category == "Medication")
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <a asp-action="Create" class="btn btn-light btn-lg">
+                    <i class="bi bi-plus-circle-fill me-2"></i>
+                    Add New Item
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters and Controls -->
+    <div class="filter-card">
+        <div class="row g-3 align-items-end">
+            <!-- Search -->
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-search me-1"></i>
+                    Search
+                </label>
+                <input type="text" id="searchInput" class="form-control" placeholder="Search by name or ID...">
+            </div>
+
+            <!-- Category Filter -->
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-funnel me-1"></i>
+                    Category
+                </label>
+                <select id="categoryFilter" class="form-select">
+                    <option value="">All Categories</option>
+                    <option value="Consumable">Consumable</option>
+                    <option value="Medication">Medication</option>
+                </select>
+            </div>
+
+            <!-- Stock Status Filter -->
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-bar-chart me-1"></i>
+                    Stock Status
+                </label>
+                <select id="stockFilter" class="form-select">
+                    <option value="">All Stock</option>
+                    <option value="In Stock">In Stock</option>
+                    <option value="Low Stock">Low Stock</option>
+                    <option value="Out of Stock">Out of Stock</option>
+                </select>
+            </div>
+
+            <!-- Date Filter -->
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-calendar-range me-1"></i>
+                    Added After
+                </label>
+                <input type="date" id="dateFilter" class="form-control">
+            </div>
+
+            <!-- Sort By -->
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-sort-down me-1"></i>
+                    Sort By
+                </label>
+                <select id="sortBy" class="form-select">
+                    <option value="name-asc">Name (A-Z)</option>
+                    <option value="name-desc">Name (Z-A)</option>
+                    <option value="qty-desc">Quantity (High-Low)</option>
+                    <option value="qty-asc">Quantity (Low-High)</option>
+                    <option value="date-desc">Newest First</option>
+                    <option value="date-asc">Oldest First</option>
+                </select>
+            </div>
+
+            <!-- Page Size -->
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-list-ol me-1"></i>
+                    Items per page
+                </label>
+                <select id="pageSize" class="form-select">
+                    <option value="5">5 per page</option>
+                    <option value="10" selected>10 per page</option>
+                    <option value="20">20 per page</option>
+                    <option value="50">50 per page</option>
+                    <option value="all">Show All</option>
+                </select>
+            </div>
+
+            <!-- Clear Button -->
+            <div class="col-md-1">
+                <button class="btn btn-outline-secondary w-100" id="clearFilters" title="Clear Filters">
+                    <i class="bi bi-x-circle"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Quick Filters -->
+        <div class="row mt-3">
+            <div class="col-12">
+                <div class="d-flex gap-2 flex-wrap">
+                    <span class="text-muted me-2">Quick Filters:</span>
+                    <button class="btn btn-sm btn-outline-danger quick-filter-stock" data-stock="Low Stock">
+                        <i class="bi bi-exclamation-triangle"></i> Low Stock
+                    </button>
+                    <button class="btn btn-sm btn-outline-dark quick-filter-stock" data-stock="Out of Stock">
+                        <i class="bi bi-x-circle"></i> Out of Stock
+                    </button>
+                    <button class="btn btn-sm btn-outline-info quick-filter-category" data-category="Consumable">
+                        <i class="bi bi-box"></i> Consumables Only
+                    </button>
+                    <button class="btn btn-sm btn-outline-primary quick-filter-category" data-category="Medication">
+                        <i class="bi bi-capsule-pill"></i> Medications Only
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Items Count and Pagination -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <p class="text-muted mb-0">
+            Showing <strong id="pageInfo">1-10</strong> of <strong>@Model.Count()</strong> inventory items
+            (<strong id="visibleCount">@Model.Count()</strong> filtered)
+        </p>
+        <nav aria-label="Page navigation">
+            <ul class="pagination pagination-sm mb-0" id="paginationControls">
+                <!-- Pagination buttons will be inserted here -->
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Table -->
+    <div class="card shadow-sm border-0 rounded">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Quantity</th>
+                            <th>Re-Order Level</th>
+                            <th>Stock Status</th>
+                            <th>Added On</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTable">
+                        @foreach (var item in Model)
+                        {
+                            var stockStatus = item.Quantity <= 0 ? "Out of Stock" :
+                                            item.Quantity <= item.ReorderLevel ? "Low Stock" : "In Stock";
+
+                            <tr class="inventory-row"
+                                data-id="@item.DisplayId.ToLower()"
+                                data-name="@item.Name.ToLower()"
+                                data-category="@item.Category"
+                                data-qty="@item.Quantity"
+                                data-stock="@stockStatus"
+                                data-date="@item.AddedOn.ToString("yyyy-MM-dd")"
+                                data-date-timestamp="@item.AddedOn.Ticks">
+                                <td class="fw-bold text-primary">@item.DisplayId</td>
+                                <td>
+                                    @if (item.Category == "Consumable")
+                                    {
+                                        <i class="bi bi-box text-info me-2"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-capsule-pill text-primary me-2"></i>
+                                    }
+                                    <strong>@item.Name</strong>
+                                </td>
+                                <td>
+                                    @if (item.Category == "Consumable")
+                                    {
+                                        <span class="badge bg-info">Consumable</span>
+                                    }
+                                    else if (item.Category == "Medication")
+                                    {
+                                        <span class="badge bg-primary">Medication</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Unknown</span>
+                                    }
+                                </td>
+                                <td>
+                                    <strong class="stock-status">@item.Quantity</strong>
+                                </td>
+                                <td>@item.ReorderLevel</td>
+                                <td>
+                                    @if (item.Quantity <= 0)
+                                    {
+                                        <span class="badge bg-dark">
+                                            <i class="bi bi-x-circle"></i> Out of Stock
+                                        </span>
+                                    }
+                                    else if (item.Quantity <= item.ReorderLevel)
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="bi bi-exclamation-triangle"></i> Low Stock
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">
+                                            <i class="bi bi-check-circle"></i> In Stock
+                                        </span>
+                                    }
+                                </td>
+                                <td>@item.AddedOn.ToString("MMM dd, yyyy")</td>
+                                <td class="text-center">
+                                    <div class="btn-group" role="group">
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info" title="Details">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning" title="Edit">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Pagination -->
+    <div class="d-flex justify-content-center mt-4">
+        <nav aria-label="Page navigation">
+            <ul class="pagination" id="paginationControlsBottom">
+                <!-- Pagination buttons will be inserted here -->
+            </ul>
+        </nav>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const searchInput = document.getElementById('searchInput');
+        const categoryFilter = document.getElementById('categoryFilter');
+        const stockFilter = document.getElementById('stockFilter');
+        const dateFilter = document.getElementById('dateFilter');
+        const sortBy = document.getElementById('sortBy');
+        const clearFiltersBtn = document.getElementById('clearFilters');
+        const quickFilterStockBtns = document.querySelectorAll('.quick-filter-stock');
+        const quickFilterCategoryBtns = document.querySelectorAll('.quick-filter-category');
+        const pageSize = document.getElementById('pageSize');
+
+        let currentPage = 1;
+        let filteredItems = [];
+
+        function applyFilters() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const categoryValue = categoryFilter.value;
+            const stockValue = stockFilter.value;
+            const dateValue = dateFilter.value ? new Date(dateFilter.value) : null;
+
+            const rows = document.querySelectorAll('.inventory-row');
+            filteredItems = [];
+
+            rows.forEach(row => {
+                const id = row.getAttribute('data-id');
+                const name = row.getAttribute('data-name');
+                const category = row.getAttribute('data-category');
+                const stock = row.getAttribute('data-stock');
+                const itemDate = new Date(row.getAttribute('data-date'));
+
+                let show = true;
+
+                // Search filter
+                if (searchTerm && !name.includes(searchTerm) && !id.includes(searchTerm)) {
+                    show = false;
+                }
+
+                // Category filter
+                if (categoryValue && category !== categoryValue) {
+                    show = false;
+                }
+
+                // Stock filter
+                if (stockValue && stock !== stockValue) {
+                    show = false;
+                }
+
+                // Date filter
+                if (dateValue && itemDate < dateValue) {
+                    show = false;
+                }
+
+                if (show) {
+                    filteredItems.push(row);
+                }
+            });
+
+            document.getElementById('visibleCount').textContent = filteredItems.length;
+            currentPage = 1;
+            applyPagination();
+        }
+
+        function applyPagination() {
+            const pageSizeValue = pageSize.value;
+            const itemsPerPage = pageSizeValue === 'all' ? filteredItems.length : parseInt(pageSizeValue);
+            const totalPages = Math.ceil(filteredItems.length / itemsPerPage);
+
+            // Hide all rows first
+            document.querySelectorAll('.inventory-row').forEach(row => {
+                row.style.display = 'none';
+            });
+
+            // Show rows for current page
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = Math.min(startIndex + itemsPerPage, filteredItems.length);
+
+            for (let i = startIndex; i < endIndex; i++) {
+                filteredItems[i].style.display = '';
+            }
+
+            // Update page info
+            if (filteredItems.length > 0) {
+                document.getElementById('pageInfo').textContent = `${startIndex + 1}-${endIndex}`;
+            } else {
+                document.getElementById('pageInfo').textContent = '0-0';
+            }
+
+            // Render pagination controls
+            renderPaginationControls(totalPages);
+        }
+
+        function renderPaginationControls(totalPages) {
+            const paginationTop = document.getElementById('paginationControls');
+            const paginationBottom = document.getElementById('paginationControlsBottom');
+
+            let paginationHTML = '';
+
+            if (totalPages <= 1) {
+                paginationTop.innerHTML = '';
+                paginationBottom.innerHTML = '';
+                return;
+            }
+
+            // Previous button
+            paginationHTML += `
+                <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                    <a class="page-link" href="#" onclick="changePage(${currentPage - 1}); return false;">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+            `;
+
+            // Page numbers
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= currentPage - 2 && i <= currentPage + 2)) {
+                    paginationHTML += `
+                        <li class="page-item ${i === currentPage ? 'active' : ''}">
+                            <a class="page-link" href="#" onclick="changePage(${i}); return false;">${i}</a>
+                        </li>
+                    `;
+                } else if (i === currentPage - 3 || i === currentPage + 3) {
+                    paginationHTML += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+                }
+            }
+
+            // Next button
+            paginationHTML += `
+                <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                    <a class="page-link" href="#" onclick="changePage(${currentPage + 1}); return false;">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+            `;
+
+            paginationTop.innerHTML = paginationHTML;
+            paginationBottom.innerHTML = paginationHTML;
+        }
+
+        function changePage(page) {
+            const pageSizeValue = pageSize.value;
+            const itemsPerPage = pageSizeValue === 'all' ? filteredItems.length : parseInt(pageSizeValue);
+            const totalPages = Math.ceil(filteredItems.length / itemsPerPage);
+
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            applyPagination();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function applySorting() {
+            const sortValue = sortBy.value;
+            const tbody = document.getElementById('inventoryTable');
+            const rows = Array.from(tbody.querySelectorAll('.inventory-row'));
+
+            rows.sort((a, b) => {
+                const nameA = a.getAttribute('data-name');
+                const nameB = b.getAttribute('data-name');
+                const qtyA = parseInt(a.getAttribute('data-qty'));
+                const qtyB = parseInt(b.getAttribute('data-qty'));
+                const dateA = parseInt(a.getAttribute('data-date-timestamp'));
+                const dateB = parseInt(b.getAttribute('data-date-timestamp'));
+
+                switch(sortValue) {
+                    case 'name-asc':
+                        return nameA.localeCompare(nameB);
+                    case 'name-desc':
+                        return nameB.localeCompare(nameA);
+                    case 'qty-desc':
+                        return qtyB - qtyA;
+                    case 'qty-asc':
+                        return qtyA - qtyB;
+                    case 'date-desc':
+                        return dateB - dateA;
+                    case 'date-asc':
+                        return dateA - dateB;
+                    default:
+                        return 0;
+                }
+            });
+
+            rows.forEach(row => tbody.appendChild(row));
+        }
+
+        // Event listeners
+        searchInput.addEventListener('input', applyFilters);
+        categoryFilter.addEventListener('change', applyFilters);
+        stockFilter.addEventListener('change', applyFilters);
+        dateFilter.addEventListener('change', applyFilters);
+        sortBy.addEventListener('change', applySorting);
+        pageSize.addEventListener('change', function() {
+            currentPage = 1;
+            applyPagination();
+        });
+
+        // Quick filters - Stock
+        quickFilterStockBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const stock = this.getAttribute('data-stock');
+                stockFilter.value = stock;
+                applyFilters();
+            });
+        });
+
+        // Quick filters - Category
+        quickFilterCategoryBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const category = this.getAttribute('data-category');
+                categoryFilter.value = category;
+                applyFilters();
+            });
+        });
+
+        // Clear filters
+        clearFiltersBtn.addEventListener('click', function() {
+            searchInput.value = '';
+            categoryFilter.value = '';
+            stockFilter.value = '';
+            dateFilter.value = '';
+            sortBy.value = 'name-asc';
+            applyFilters();
+            applySorting();
+        });
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            applyFilters();
+        });
+    </script>
+}

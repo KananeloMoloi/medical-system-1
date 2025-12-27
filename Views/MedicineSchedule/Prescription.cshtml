@@ -1,0 +1,65 @@
+﻿@model IEnumerable<WebApplicationMVC.Models.Kananelo.MedicineSchedule>
+@{
+    ViewData["title"] = "View Prescriptions";
+}
+<h1>View Prescriptions</h1>
+<br />
+<br />
+<input type="text" placeholder="Search Patient..." id="searchBox" class="form-control" />
+<br />
+<h2>Sort The Table</h2>
+<form class="form-box" method="get">
+    <div class="row mb-3">
+        <div class="col">
+            <label>Patient</label>
+            <select name="patientId" asp-items="ViewBag.patients" class="form-control" onchange="this.form.submit()">
+                <option value="">-- All Patients --</option>
+            </select>
+        </div>
+
+        <div class="col">
+            <label>Employee</label>
+            <select name="employeeId" asp-items="ViewBag.employees" class="form-control" onchange="this.form.submit()">
+                <option value="">-- All Employees --</option>
+            </select>
+        </div>
+
+        <div class="col">
+            <label>Prescription</label>
+            <select name="prescriptions" asp-items="ViewBag.prescriptions" class="form-control" onchange="this.form.submit()">
+                <option value="">-- All Prescriptions --</option>
+            </select>
+        </div>
+
+    </div>
+
+</form>
+<br />
+<table id="people-table" class="frosted-table table table-bordered table-striped w-100">
+    <thead>
+        <tr>
+            <th>Patient Names</th>
+            <th>Employee Names</th>
+            <th>Prescription</th>
+            <th>Instructions</th>
+            <th>Controls</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var data in Model)
+        {
+            <tr>
+                <td>@data.Patient.FirstName @data.Patient.LastName</td>
+                <td>@ViewBag.RoleName @data.ApplicationUser.LastName</td>
+                <td>@data.PrescriptionItem.Prescription</td>
+                <td>@data.PatientInstruction.InstructionText</td>
+                <td>
+                    <a asp-action="ViewPrescription" asp-controller="MedicineSchedule" asp-route-id="@data.ScheduleID" class="btn btn-success">View Prescription</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+<br />
+<br />
+<a asp-action="Index" asp-controller="Home" class="btn btn-danger">Close</a>

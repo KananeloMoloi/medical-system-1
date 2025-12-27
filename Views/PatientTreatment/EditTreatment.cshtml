@@ -1,0 +1,49 @@
+﻿@model WebApplicationMVC.Models.Kananelo.TreatPatient
+@{
+    ViewData["Title"] = "Edit Patient";
+    var ListEmployees = ViewBag.Employee as List<SelectListItem>;
+    var ListPatients = ViewBag.Patient as List<SelectListItem>;
+}
+<h1>Edit Treatment infomation</h1>
+<form class="form-box" asp-action="EditTreatment" method="post">
+	<input type="hidden" asp-for="TreatmentId" />
+	<div class="form-group col-md-6">
+		<label asp-for="EmployeeID">Employee</label>
+		<select asp-for="EmployeeID" class="form-control mb-2" readonly style="pointer-events: none; background-color: #eee;">
+			<option value="">--Select Employee--</option>
+			@foreach (var item in ListEmployees)
+			{
+				<option value="@item.Value">@item.Text</option>
+			}
+			<span asp-validation-for="EmployeeID" class="text-danger"></span>
+		</select>
+	</div>
+
+	<div class="form-group col-md-6">
+		<label asp-for="PatienId">Patient</label>
+		<select asp-for="PatienId" class="form-control mb-2" readonly style="pointer-events: none; background-color: #eee;">
+			<option value="">--Select Patient--</option>
+			@foreach (var item in ListPatients)
+			{
+				<option value="@item.Value">@item.Text</option>
+			}
+			<span asp-validation-for="PatienId" class="text-danger"></span>
+		</select>
+	</div>
+	<div class="form-group col-md-6">
+		<label asp-for="TreatmentType"> Treatment type</label>
+		<select asp-for="TreatmentType" asp-items="ViewBag.TreatmentType" class="form-control mb-2" >
+			<option value="">--Select Visit--</option>
+			<span asp-validation-for="TreatmentType" class="text-danger"></span>
+		</select>
+	</div>
+	<div class="form-group col-md-6">
+		<label asp-for="TreatmentDate">Treatment Date</label>
+		<input type="date" asp-for="TreatmentDate" class="form-control"/>
+		<span asp-validation-for="TreatmentDate" class="text-danger"></span>
+	</div>
+	<br />
+	<button type="submit" class="btn btn-outline-success">Edit</button>
+</form>
+<br />
+<a asp-action="PatientTreatmentIndex" asp-controller="PatientTreatment" class="btn btn-danger">Close</a>

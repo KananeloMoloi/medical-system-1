@@ -1,0 +1,108 @@
+﻿@model WebApplicationMVC.Models.Patient
+@{
+    ViewData["Title"] = "Review Discharge";
+}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<div class="container mt-5">
+
+    <div class="mb-3">
+        <a asp-controller="Patient" asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i> Back to Patient List
+        </a>
+    </div>
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="d-flex align-items-center p-3 border-bottom rounded-top" style="background-color: #f8f9fa;">
+                <i class="fas fa-user-circle fa-3x text-primary me-3"></i>
+                <div>
+                    <h4 class="mb-1 fw-semibold">@Model.FirstName @Model.LastName</h4>
+                    <small class="text-muted">Patient Profile</small>
+                </div>
+            </div>
+
+            <p><strong>Gender:</strong> @Model.Gender</p>
+            <p><strong>Admission Date:</strong> @(Model.AdmissionDate.ToShortDateString())</p>
+            <p><strong>Ward:</strong> @Model.Ward?.Name</p>
+            <p><strong>Status:</strong> @Model.Status</p>
+        </div>
+    </div>
+
+
+
+    <div class="card-header-custom">
+        <div class="card shadow-sm border-0 mt-4">
+            <div class="card-header text-white d-flex justify-content-between align-items-center rounded-top"
+                 style="background-color: #8B1538; padding: 1rem 1.5rem;">
+                <h5 class=" mb-0">
+                    <i class="bi bi-table me-2"></i>Discharge Instructions
+                </h5>
+            </div>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead class="table-light">
+                <tr>
+
+                    <th>Instructions</th>
+                    <th>Diagnosis</th>
+                    <th>Discharge Date</th>
+                    <th>Follow-Up</th>
+
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.DischargeInstructions != null && Model.DischargeInstructions.Any())
+                {
+                    @foreach (var di in Model.DischargeInstructions)
+                    {
+                        <tr>
+
+                            <td>@di.Instructions</td>
+                            <td>@di.DiagnosisSummary</td>
+                            <td>@di.DischargeDate?.ToShortDateString()</td>
+                            <td>@di.FollowUpDate?.ToShortDateString()</td>
+
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="4">No discharge instructions available.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+
+    </div>
+    <div class="d-flex justify-content-end mt-3">
+        @if (Model.Status == "ReadyForDischarge")
+        {
+            <form asp-action="DischargePatient" method="post">
+                <input type="hidden" name="patientId" value="@Model.Id" />
+                <button type="submit" class="btn btn-success">Finalize Discharge</button>
+                <a asp-action="DischargeQueue" class="btn btn-secondary ms-2">Cancel</a>
+            </form>
+        }
+        else
+        {
+            <a asp-action="DownloadDischargeReport" asp-route-id="@Model.Id" class="btn btn-danger ms-2">
+                <i class="bi bi-file-earmark-pdf me-1"></i> Download PDF Report
+            </a>
+        }
+        )
+    </div>
+
+</div>

@@ -1,0 +1,82 @@
+﻿@model IEnumerable<WebApplicationMVC.Models.Kananelo.PatientVitals>
+@{
+    ViewData["Title"] = "Patient Vitals data";
+}
+
+<h2>@ViewBag.PatientName - Vitals Chart</h2>
+
+<div class="form-group mb-3">
+    <label for="metricSelect"><b>Select Vital Sign:</b></label>
+    <select id="metricSelect" class="form-control" style="max-width: 300px;">
+        <option value="Temperature">Temperature (°C)</option>
+        <option value="HeartRate">Heart Rate (bpm)</option>
+        <option value="RaspiratoryRate">Respiratory Rate (breaths/min)</option>
+        <option value="SystolicBp">Systolic BP (mmHg)</option>
+        <option value="DiastolicBp">Diastolic BP (mmHg)</option>
+        <option value="OxygenSaturation">Oxygen Saturation (%)</option>
+        <option value="PainLevel">Pain Level (0-10)</option>
+        <option value="BloodGlueCose">Blood Glucose (mg/dL)</option>
+    </select>
+</div>
+
+<div style="max-width: 900px;">
+    <canvas id="vitalsChart" width="900" height="450"></canvas>
+</div>
+
+@section Scripts {
+    <script src="~/js/chart.min.js"></script>
+
+    <script>
+       const patientId = '@ViewBag.PatientId';
+        const ctx = document.getElementById('vitalsChart').getContext('2d');
+        let chart;
+
+        function loadChart(metric) {
+           fetch(`@Url.Action("GetVitalsData", "PatientVitals")?patientId=${patientId}&metric=${metric}`)
+                .then(res => res.json())
+                .then(data => {
+                    const labels = data.map(d => d.reading);
+                    const values = data.map(d => d.value);
+
+                    if (chart) chart.destroy();
+
+                    chart = new Chart(ctx, {
+                        type: values.length > 1 ? 'line' : 'bar',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: metric,
+                                data: values,
+                                borderColor: 'rgb(75,192,192)',
+                                borderWidth: 2,
+                                tension: 0.3,
+                                fill: true,
+                                backgroundColor: 'rgba(75,192,192,0.2)',
+                                pointRadius: 6,
+                                pointBackgroundColor: 'red',
+                                showLine: values.length > 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: { display: true, position: 'bottom' }
+                            },
+                            scales: {
+                                y: { beginAtZero: false }
+                            }
+                        }
+                    });
+                });
+        }
+
+        document.getElementById('metricSelect').addEventListener('change', e => loadChart(e.target.value));
+        loadChart('Temperature');
+
+    </script>
+}<br/>
+
+<br />
+<a class="btn btn-danger" asp-controller="PatientVitals" asp-action="IndexVitals" >
+                            <span>Back to Vitals</span>
+</a>

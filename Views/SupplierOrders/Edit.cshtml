@@ -1,0 +1,49 @@
+﻿@model WebApplicationMVC.Models.SupplierOrder
+@{
+    ViewData["Title"] = "Edit Supplier Order";
+}
+
+<div class="container mt-4">
+    <h2 class="fw-bold mb-4">Edit Supplier Order</h2>
+
+    <form asp-action="Edit">
+        <input type="hidden" asp-for="Id" />
+
+        @if (Model.Items == null || !Model.Items.Any())
+        {
+            <div class="alert alert-info">No items on this order.</div>
+        }
+        else
+        {
+            var itemsList = Model.Items.ToList();
+            for (int i = 0; i < itemsList.Count; i++)
+            {
+                <div class="card mb-3 p-3">
+                    <input type="hidden" asp-for="@($"Items[{i}].Id")" />
+                    <div class="mb-3">
+                        <label asp-for="@($"Items[{i}].ConsumableId")" class="form-label">Consumable ID</label>
+                        <input asp-for="@($"Items[{i}].ConsumableId")" class="form-control" />
+                        <span asp-validation-for="@($"Items[{i}].ConsumableId")" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="@($"Items[{i}].OrderedQuantity")" class="form-label">Ordered Quantity</label>
+                        <input asp-for="@($"Items[{i}].OrderedQuantity")" class="form-control" />
+                        <span asp-validation-for="@($"Items[{i}].OrderedQuantity")" class="text-danger"></span>
+                    </div>
+                </div>
+            }
+        }
+
+        <div class="mb-3">
+            <label asp-for="Status" class="form-label">Status</label>
+            <select asp-for="Status" class="form-select">
+                <option value="Pending">Pending</option>
+                <option value="Received">Received</option>
+            </select>
+            <span asp-validation-for="Status" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-success">Update</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
